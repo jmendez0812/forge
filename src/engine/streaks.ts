@@ -15,7 +15,11 @@ export function shakeStreak(shakeDays: ReadonlySet<DateKey>, today: DateKey): nu
  * Consecutive scheduled training days completed. Rest weekdays neither count nor break it.
  * Today only counts once done; an unfinished today doesn't break the streak.
  */
-export function trainingStreak(doneDays: ReadonlySet<DateKey>, today: DateKey, restWeekdays: readonly number[]): number {
+export function trainingStreak(
+  doneDays: ReadonlySet<DateKey>,
+  today: DateKey,
+  restWeekdays: readonly number[],
+): number {
   if (!doneDays.size) return 0;
   const earliest = [...doneDays].sort()[0];
   let d = doneDays.has(today) ? today : addDays(today, -1);

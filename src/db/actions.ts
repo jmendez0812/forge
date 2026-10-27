@@ -39,7 +39,15 @@ export async function deleteWeight(id: string): Promise<void> {
   await db.weights.delete(id);
 }
 
-export async function logFood(entry: { date: DateKey; slot: SlotName; name: string; source: FoodLog['source']; shakeId?: string } & Macros): Promise<string> {
+export async function logFood(
+  entry: {
+    date: DateKey;
+    slot: SlotName;
+    name: string;
+    source: FoodLog['source'];
+    shakeId?: string;
+  } & Macros,
+): Promise<string> {
   const id = uid();
   await db.foodLogs.add({ id, loggedAt: Date.now(), ...entry });
   return id;
@@ -53,7 +61,9 @@ export async function deleteFood(id: string): Promise<void> {
 export async function logShake(shake: Shake, date: DateKey, servings = 1): Promise<{ giWarning: boolean }> {
   const kcal = Math.round(shake.kcal * servings);
   const today = await db.foodLogs.where('date').equals(date).toArray();
-  const bigAlready = today.some((l) => (l.source === 'shake' || l.slot === 'shake') && l.kcal >= BIG_SHAKE_KCAL);
+  const bigAlready = today.some(
+    (l) => (l.source === 'shake' || l.slot === 'shake') && l.kcal >= BIG_SHAKE_KCAL,
+  );
   await logFood({
     date,
     slot: 'shake',
@@ -111,10 +121,13 @@ export async function saveSession(s: WorkoutSession): Promise<void> {
 }
 
 export async function updateSet(sessionId: string, setId: string, patch: Partial<SetLog>): Promise<void> {
-  await db.sessions.where('id').equals(sessionId).modify((s) => {
-    const i = s.sets.findIndex((x) => x.id === setId);
-    if (i >= 0) s.sets[i] = { ...s.sets[i], ...patch };
-  });
+  await db.sessions
+    .where('id')
+    .equals(sessionId)
+    .modify((s) => {
+      const i = s.sets.findIndex((x) => x.id === setId);
+      if (i >= 0) s.sets[i] = { ...s.sets[i], ...patch };
+    });
 }
 
 export async function finishSession(id: string, rating: number | null, notes: string): Promise<void> {

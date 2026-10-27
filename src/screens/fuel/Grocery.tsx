@@ -37,7 +37,11 @@ export default function Grocery() {
         title="Grocery list"
         sub={`${fmtKey(today)} – ${fmtKey(addDays(today, 6))} · from your fitted plan`}
         back={() => nav('/fuel')}
-        right={<span className="chip num">{ticked.length}/{total}</span>}
+        right={
+          <span className="chip num">
+            {ticked.length}/{total}
+          </span>
+        }
       />
       {list.map((g) => (
         <div key={g.aisle}>
@@ -48,10 +52,25 @@ export default function Grocery() {
                 const on = ticked.includes(it.key);
                 return (
                   <li key={it.key}>
-                    <button onClick={() => toggle(it.key)} className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-2.5 text-left hover:bg-white/5" aria-pressed={on}>
-                      <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-lg border', on ? 'border-ok bg-ok text-bg' : 'border-line')}>{on && <Icon name="check" size={14} strokeWidth={3} />}</span>
-                      <span className={cx('flex-1 text-sm capitalize', on && 'text-faint line-through')}>{it.name}</span>
-                      <span className="num text-xs text-mute">{fmtQty(it.qty)} {it.unit}</span>
+                    <button
+                      onClick={() => toggle(it.key)}
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-2.5 text-left hover:bg-white/5"
+                      aria-pressed={on}
+                    >
+                      <span
+                        className={cx(
+                          'grid h-6 w-6 shrink-0 place-items-center rounded-lg border',
+                          on ? 'border-ok bg-ok text-bg' : 'border-line',
+                        )}
+                      >
+                        {on && <Icon name="check" size={14} strokeWidth={3} />}
+                      </span>
+                      <span className={cx('flex-1 text-sm capitalize', on && 'text-faint line-through')}>
+                        {it.name}
+                      </span>
+                      <span className="num text-xs text-mute">
+                        {fmtQty(it.qty)} {it.unit}
+                      </span>
                     </button>
                   </li>
                 );
@@ -60,7 +79,11 @@ export default function Grocery() {
           </Card>
         </div>
       ))}
-      {ticked.length > 0 && <button className="btn-ghost mt-4 w-full" onClick={() => setKV(key, [])}>Clear ticks</button>}
+      {ticked.length > 0 && (
+        <button className="btn-ghost mt-4 w-full" onClick={() => setKV(key, [])}>
+          Clear ticks
+        </button>
+      )}
     </div>
   );
 }

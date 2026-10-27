@@ -1,6 +1,13 @@
 import type { ExerciseSlot, ProgramDay } from '../types';
 
-type S = [exerciseId: string, sets: number, min: number, max: number, startWeight: number, extra?: Partial<ExerciseSlot>];
+type S = [
+  exerciseId: string,
+  sets: number,
+  min: number,
+  max: number,
+  startWeight: number,
+  extra?: Partial<ExerciseSlot>,
+];
 
 const COMPOUND_REST = 150;
 const ISO_REST = 75;
@@ -19,7 +26,16 @@ const COMPOUNDS = new Set([
   'close-grip-bench',
 ]);
 
-function day(id: string, weekday: number, name: string, short: string, focus: ProgramDay['focus'], color: string, slots: S[], notes?: string): ProgramDay {
+function day(
+  id: string,
+  weekday: number,
+  name: string,
+  short: string,
+  focus: ProgramDay['focus'],
+  color: string,
+  slots: S[],
+  notes?: string,
+): ProgramDay {
   return {
     id,
     weekday,
@@ -92,7 +108,17 @@ export const PROGRAM: ProgramDay[] = [
     ['dragon-flag-negative', 3, 6, 8, 0],
     ['weighted-plank', 3, 60, 60, 0],
   ]),
-  day('sun', 7, 'Rest', 'Rest', 'rest', '#6c6c85', [], '15–20 min walk · foam roll · 15 min stretch · meal prep · 8–9 h sleep'),
+  day(
+    'sun',
+    7,
+    'Rest',
+    'Rest',
+    'rest',
+    '#6c6c85',
+    [],
+    '15–20 min walk · foam roll · 15 min stretch · meal prep · 8–9 h sleep',
+  ),
 ];
 
-export const AB_PROGRESSION_NOTE = 'Abs: bodyweight in weeks 1–3, then add load every 2 weeks. Keep loaded abs through the cut.';
+export const AB_PROGRESSION_NOTE =
+  'Abs: bodyweight in weeks 1–3, then add load every 2 weeks. Keep loaded abs through the cut.';

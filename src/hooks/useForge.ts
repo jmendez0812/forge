@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '@/db/db';
 import { PROFILE } from '@/db/seed';
+import { byShakeOrder } from '@/db/seed/nutrition';
 import { DEFAULT_SETTINGS, type AppSettings } from '@/db/settings';
 import { dateKey, DEFAULT_TZ, minutesOfDay, parseHHMM, type DateKey } from '@/engine/dates';
 import type { Core } from '@/lib/derive';
@@ -45,7 +46,8 @@ export function useClock(): { now: Date; tz: string; today: DateKey; nowMin: num
   const tz = profile?.tz ?? DEFAULT_TZ;
   const now = useNow();
   const override = useUI((s) => s.dateOverride);
-  const timeOverride = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('time') : null;
+  const timeOverride =
+    typeof location !== 'undefined' ? new URLSearchParams(location.search).get('time') : null;
   return {
     now,
     tz,
@@ -57,23 +59,37 @@ export function useClock(): { now: Date; tz: string; today: DateKey; nowMin: num
 /** Whole-app snapshot used by Today / Insights / Plan. Live: re-runs when any table changes. */
 export function useCore(): Core | undefined {
   const data = useLiveQuery(async () => {
-    const [profile, settingsRows, phases, weights, sessions, exercises, programDays, foodLogs, recovery, suppDefs, suppLogs, hydration, shakes, mealPlan] =
-      await Promise.all([
-        db.profile.get('me'),
-        db.settings.toArray(),
-        db.phases.toArray(),
-        db.weights.toArray(),
-        db.sessions.toArray(),
-        db.exercises.toArray(),
-        db.programDays.toArray(),
-        db.foodLogs.toArray(),
-        db.recovery.toArray(),
-        db.supplementDefs.orderBy('order').toArray(),
-        db.supplementLogs.toArray(),
-        db.hydration.toArray(),
-        db.shakes.toArray(),
-        db.mealPlan.toArray(),
-      ]);
+    const [
+      profile,
+      settingsRows,
+      phases,
+      weights,
+      sessions,
+      exercises,
+      programDays,
+      foodLogs,
+      recovery,
+      suppDefs,
+      suppLogs,
+      hydration,
+      shakes,
+      mealPlan,
+    ] = await Promise.all([
+      db.profile.get('me'),
+      db.settings.toArray(),
+      db.phases.toArray(),
+      db.weights.toArray(),
+      db.sessions.toArray(),
+      db.exercises.toArray(),
+      db.programDays.toArray(),
+      db.foodLogs.toArray(),
+      db.recovery.toArray(),
+      db.supplementDefs.orderBy('order').toArray(),
+      db.supplementLogs.toArray(),
+      db.hydration.toArray(),
+      db.shakes.toArray(),
+      db.mealPlan.toArray(),
+    ]);
     const settings: Record<string, unknown> = { ...DEFAULT_SETTINGS };
     for (const r of settingsRows) if (r.key in DEFAULT_SETTINGS) settings[r.key] = r.value;
     return {
@@ -89,11 +105,14 @@ export function useCore(): Core | undefined {
       suppDefs,
       suppLogs,
       hydration,
-      shakes,
+      shakes: shakes.sort(byShakeOrder),
       mealPlan,
     };
   });
-  return useMemo(() => (data ? { ...data, exMap: new Map(data.exercises.map((e) => [e.id, e])) } : undefined), [data]);
+  return useMemo(
+    () => (data ? { ...data, exMap: new Map(data.exercises.map((e) => [e.id, e])) } : undefined),
+    [data],
+  );
 }
 
 export function useUnits() {

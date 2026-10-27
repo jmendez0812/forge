@@ -34,7 +34,13 @@ export interface ZonedParts {
 export function zonedParts(d: Date, tz: string = DEFAULT_TZ): ZonedParts {
   const parts = formatter(tz).formatToParts(d);
   const get = (t: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  return { year: get('year'), month: get('month'), day: get('day'), hour: get('hour') % 24, minute: get('minute') };
+  return {
+    year: get('year'),
+    month: get('month'),
+    day: get('day'),
+    hour: get('hour') % 24,
+    minute: get('minute'),
+  };
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

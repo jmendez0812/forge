@@ -18,7 +18,10 @@ export function navyBodyFat(opts: {
 /**
  * Abs-visibility meter: 0 at ≥ 22% body fat, 1 at the 10–12% target band.
  */
-export function absVisibility(bodyFatPct: number | null, target: readonly [number, number] = [10, 12]): number | null {
+export function absVisibility(
+  bodyFatPct: number | null,
+  target: readonly [number, number] = [10, 12],
+): number | null {
   if (bodyFatPct === null) return null;
   const top = 22;
   if (bodyFatPct <= target[1]) return 1;
@@ -44,7 +47,10 @@ export function paceSecPerMile(distanceMi: number, durationSec: number): number 
  * 4-week base plan: 3 easy runs + 1 long run, weekly mileage capped at +10%, every 4th week a
  * 25% cutback.
  */
-export function basePlan(startWeeklyMi: number, weeks = 4): { week: number; total: number; easy: number[]; long: number }[] {
+export function basePlan(
+  startWeeklyMi: number,
+  weeks = 4,
+): { week: number; total: number; easy: number[]; long: number }[] {
   const out: { week: number; total: number; easy: number[]; long: number }[] = [];
   let peak = Math.max(4, startWeeklyMi);
   for (let w = 1; w <= weeks; w++) {

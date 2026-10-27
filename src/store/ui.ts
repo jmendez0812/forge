@@ -66,7 +66,13 @@ export const useUI = create<UIState>((set, get) => ({
   rest: null,
   startRest: (sec, label) => set({ rest: { endsAt: Date.now() + sec * 1000, duration: sec, label } }),
   adjustRest: (d) =>
-    set((s) => (s.rest ? { rest: { ...s.rest, endsAt: s.rest.endsAt + d * 1000, duration: Math.max(5, s.rest.duration + d) } } : s)),
+    set((s) =>
+      s.rest
+        ? {
+            rest: { ...s.rest, endsAt: s.rest.endsAt + d * 1000, duration: Math.max(5, s.rest.duration + d) },
+          }
+        : s,
+    ),
   stopRest: () => set({ rest: null }),
 
   pr: null,

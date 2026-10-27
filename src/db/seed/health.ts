@@ -3,7 +3,15 @@ import type { LabResult, Note } from '../types';
 const DATE = '2025-11-26';
 const LIPID_NOTE = 'Non-fasting draw can inflate triglycerides and the calculated LDL — repeat fasted.';
 
-type L = [panel: string, marker: string, value: number, unit: string, low: number | null, high: number | null, flag?: 'H' | 'L'];
+type L = [
+  panel: string,
+  marker: string,
+  value: number,
+  unit: string,
+  low: number | null,
+  high: number | null,
+  flag?: 'H' | 'L',
+];
 
 const ROWS: L[] = [
   ['Metabolic', 'HbA1c', 5.4, '%', 4.8, 5.6],
@@ -64,11 +72,32 @@ export const LABS: LabResult[] = ROWS.map(([panel, marker, value, unit, refLow, 
 }));
 
 export const PHYSICIAN_NOTES: Note[] = [
-  { id: 'doc-1', date: '2026-10-26', tags: ['physician'], done: false, text: 'Past mild left-upper-abdominal soreness when stretching — mention at next visit.' },
-  { id: 'doc-2', date: '2026-10-26', tags: ['physician'], done: false, text: 'GI sensitivity to mass-gainer shakes (keeping it to 1 big shake/day).' },
   {
-    id: 'doc-3', date: '2026-10-26', tags: ['physician'], done: false,
+    id: 'doc-1',
+    date: '2026-10-26',
+    tags: ['physician'],
+    done: false,
+    text: 'Past mild left-upper-abdominal soreness when stretching — mention at next visit.',
+  },
+  {
+    id: 'doc-2',
+    date: '2026-10-26',
+    tags: ['physician'],
+    done: false,
+    text: 'GI sensitivity to mass-gainer shakes (keeping it to 1 big shake/day).',
+  },
+  {
+    id: 'doc-3',
+    date: '2026-10-26',
+    tags: ['physician'],
+    done: false,
     text: 'Review supplement list: creatine 5 g, whey, multivitamin, fish oil 3–4 g EPA+DHA, D3+K2 2,000–3,000 IU, magnesium glycinate 250–300 mg, citrulline malate 6–8 g, sea salt.',
   },
-  { id: 'doc-4', date: '2026-10-26', tags: ['physician'], done: false, text: 'Repeat lipid panel fasted (10–12 h, water only) — Nov 2025 draw was non-fasting.' },
+  {
+    id: 'doc-4',
+    date: '2026-10-26',
+    tags: ['physician'],
+    done: false,
+    text: 'Repeat lipid panel fasted (10–12 h, water only) — Nov 2025 draw was non-fasting.',
+  },
 ];

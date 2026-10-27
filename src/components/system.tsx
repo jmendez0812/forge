@@ -30,9 +30,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
           <Icon name="warning" />
         </div>
         <h2 className="h2">Something broke on this screen</h2>
-        <p className="mt-1 text-sm text-mute">Your data is safe on this device. Try again, or export a backup from Settings.</p>
-        <pre className="mt-3 max-h-24 overflow-auto rounded-xl bg-black/30 p-2 text-left text-[11px] text-faint">{this.state.error.message}</pre>
-        <button className="btn-primary mt-4" onClick={() => this.setState({ error: null })}>Try again</button>
+        <p className="mt-1 text-sm text-mute">
+          Your data is safe on this device. Try again, or export a backup from Settings.
+        </p>
+        <pre className="mt-3 max-h-24 overflow-auto rounded-xl bg-black/30 p-2 text-left text-[11px] text-faint">
+          {this.state.error.message}
+        </pre>
+        <button className="btn-primary mt-4" onClick={() => this.setState({ error: null })}>
+          Try again
+        </button>
       </div>
     );
   }
@@ -44,15 +50,37 @@ export function Toasts() {
   const { toasts, dismiss } = useUI();
   const color = { info: 'var(--cyan)', good: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)' };
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center gap-2 p-3 pt-[max(12px,env(safe-area-inset-top))]" aria-live="polite">
+    <div
+      className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center gap-2 p-3 pt-[max(12px,env(safe-area-inset-top))]"
+      aria-live="polite"
+    >
       <AnimatePresence>
         {toasts.map((t) => (
-          <motion.div key={t.id} layout initial={{ y: -30, opacity: 0, scale: 0.95 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -20, opacity: 0 }} className="glass-strong pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl p-3" role={t.tone === 'bad' || t.tone === 'warn' ? 'alert' : 'status'}>
-            <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: color[t.tone], boxShadow: `0 0 10px ${color[t.tone]}` }} />
+          <motion.div
+            key={t.id}
+            layout
+            initial={{ y: -30, opacity: 0, scale: 0.95 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: -20, opacity: 0 }}
+            className="glass-strong pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl p-3"
+            role={t.tone === 'bad' || t.tone === 'warn' ? 'alert' : 'status'}
+          >
+            <span
+              className="mt-1 h-2 w-2 shrink-0 rounded-full"
+              style={{ background: color[t.tone], boxShadow: `0 0 10px ${color[t.tone]}` }}
+            />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">{t.title}</div>
               {t.body && <div className="text-xs text-mute">{t.body}</div>}
-              {t.action && <Link to={t.action.to} onClick={() => dismiss(t.id)} className="mt-1 inline-block text-xs font-semibold text-cyan">{t.action.label} →</Link>}
+              {t.action && (
+                <Link
+                  to={t.action.to}
+                  onClick={() => dismiss(t.id)}
+                  className="mt-1 inline-block text-xs font-semibold text-cyan"
+                >
+                  {t.action.label} →
+                </Link>
+              )}
             </div>
             <button onClick={() => dismiss(t.id)} aria-label="Dismiss" className="text-faint hover:text-ink">
               <Icon name="x" size={16} />
@@ -82,15 +110,19 @@ export function Onboarding() {
   }, [profile, settings, name, weight]);
   if (!settings || settings.onboarded || !profile) return null;
   return (
-    <Sheet open onClose={() => undefined} title="Welcome to FORGE">
+    <Sheet open onClose={() => undefined} title="Welcome to FORGE" dismissible={false}>
       <div className="space-y-4">
         <p className="text-sm text-mute">
-          Every morning FORGE tells you exactly what to do — train, eat, supplement, recover — and proves progress with honest projections. Confirm a few things to start.
+          Every morning FORGE tells you exactly what to do — train, eat, supplement, recover — and proves
+          progress with honest projections. Confirm a few things to start.
         </p>
         <Field label="Name">
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="Current body weight (lb)" hint="Last recorded: 140 lb. This becomes your first weigh-in.">
+        <Field
+          label="Current body weight (lb)"
+          hint="Last recorded: 140 lb. This becomes your first weigh-in."
+        >
           <NumberInput value={weight} onChange={setWeight} step={0.2} aria-label="Current body weight" />
         </Field>
         <Field label="Program start date">
@@ -144,15 +176,76 @@ export function Reminders() {
     const training = day && day.focus !== 'rest';
     const wd = weekday(today);
     const list: Reminder[] = [
-      { id: 'weigh', at: parseHHMM(r.weighIn), title: 'Weigh-in + breakfast stack', body: 'Weigh, then D3+K2, multi, fish oil and creatine with breakfast.', to: '/' , when: () => !core.weights.some((w) => w.date === today) },
-      { id: 'shake', at: parseHHMM(r.shake), title: 'Shake time', body: `${defaultShakeKcal(core, today)} kcal shake — the #1 thing that keeps weight moving.`, to: '/fuel/shakes', when: () => !hasShake },
-      { id: 'shake2', at: parseHHMM(r.shakeEscalate), title: 'Shake still not logged', body: 'Grab the no-blender version if you’re short on time.', to: '/fuel/shakes', when: () => !hasShake },
-      { id: 'pre', at: parseHHMM(core.settings.workoutTime) - 45, title: 'Pre-workout', body: `Citrulline malate 6–8 g now — ${day?.name ?? 'session'} at ${fmtMinutes(parseHHMM(core.settings.workoutTime))}.`, to: '/supplements', when: () => !!training },
-      { id: 'meals', at: parseHHMM(r.mealLog), title: 'Log your meals', body: 'Close the fuel ring before bed.', to: '/fuel' },
-      { id: 'night', at: parseHHMM(r.windDown), title: 'Magnesium + wind-down', body: 'Magnesium glycinate, screens down, aim for 8–9 h.', to: '/recover' },
-      { id: 'review', at: parseHHMM(r.reviewTime), title: 'Weekly review is ready', body: 'Adherence, trend, PRs and 3 recommendations.', to: '/insights', when: () => wd === r.reviewDay },
-      { id: 'photo', at: parseHHMM('09:00'), title: 'Progress photo day', body: 'Front, side, back — same light, same spot.', to: '/body?tab=photos', when: () => wd === r.photoDay },
-      { id: 'lab', at: parseHHMM('09:00'), title: 'Fasted lipid panel due', body: '10–12 h fast, water only.', to: '/health', when: () => today >= core.settings.labReminderDate },
+      {
+        id: 'weigh',
+        at: parseHHMM(r.weighIn),
+        title: 'Weigh-in + breakfast stack',
+        body: 'Weigh, then D3+K2, multi, fish oil and creatine with breakfast.',
+        to: '/',
+        when: () => !core.weights.some((w) => w.date === today),
+      },
+      {
+        id: 'shake',
+        at: parseHHMM(r.shake),
+        title: 'Shake time',
+        body: `${defaultShakeKcal(core, today)} kcal shake — the #1 thing that keeps weight moving.`,
+        to: '/fuel/shakes',
+        when: () => !hasShake,
+      },
+      {
+        id: 'shake2',
+        at: parseHHMM(r.shakeEscalate),
+        title: 'Shake still not logged',
+        body: 'Grab the no-blender version if you’re short on time.',
+        to: '/fuel/shakes',
+        when: () => !hasShake,
+      },
+      {
+        id: 'pre',
+        at: parseHHMM(core.settings.workoutTime) - 45,
+        title: 'Pre-workout',
+        body: `Citrulline malate 6–8 g now — ${day?.name ?? 'session'} at ${fmtMinutes(parseHHMM(core.settings.workoutTime))}.`,
+        to: '/supplements',
+        when: () => !!training,
+      },
+      {
+        id: 'meals',
+        at: parseHHMM(r.mealLog),
+        title: 'Log your meals',
+        body: 'Close the fuel ring before bed.',
+        to: '/fuel',
+      },
+      {
+        id: 'night',
+        at: parseHHMM(r.windDown),
+        title: 'Magnesium + wind-down',
+        body: 'Magnesium glycinate, screens down, aim for 8–9 h.',
+        to: '/recover',
+      },
+      {
+        id: 'review',
+        at: parseHHMM(r.reviewTime),
+        title: 'Weekly review is ready',
+        body: 'Adherence, trend, PRs and 3 recommendations.',
+        to: '/insights',
+        when: () => wd === r.reviewDay,
+      },
+      {
+        id: 'photo',
+        at: parseHHMM('09:00'),
+        title: 'Progress photo day',
+        body: 'Front, side, back — same light, same spot.',
+        to: '/body?tab=photos',
+        when: () => wd === r.photoDay,
+      },
+      {
+        id: 'lab',
+        at: parseHHMM('09:00'),
+        title: 'Fasted lipid panel due',
+        body: '10–12 h fast, water only.',
+        to: '/health',
+        when: () => today >= core.settings.labReminderDate,
+      },
     ];
     void (async () => {
       for (const rem of list) {
@@ -163,7 +256,13 @@ export function Reminders() {
         if (await getKV(key, false)) continue;
         await setKV(key, true);
         const sent = document.visibilityState === 'hidden' && (await notify(rem.title, rem.body));
-        if (!sent) toast({ tone: rem.id === 'shake2' ? 'warn' : 'info', title: rem.title, body: rem.body, action: { label: 'Open', to: rem.to } });
+        if (!sent)
+          toast({
+            tone: rem.id === 'shake2' ? 'warn' : 'info',
+            title: rem.title,
+            body: rem.body,
+            action: { label: 'Open', to: rem.to },
+          });
       }
       // Housekeeping: drop fired flags older than a week.
       const old = addDays(today, -7);
@@ -174,11 +273,22 @@ export function Reminders() {
 }
 
 export function NotifyPermissionButton() {
-  const [perm, setPerm] = useState(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
-  if (perm === 'unsupported') return <span className="text-xs text-faint">Notifications unsupported here — in-app banners are used instead.</span>;
+  const [perm, setPerm] = useState(
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
+  if (perm === 'unsupported')
+    return (
+      <span className="text-xs text-faint">
+        Notifications unsupported here — in-app banners are used instead.
+      </span>
+    );
   if (perm === 'granted') return <span className="chip !text-ok">Notifications on</span>;
   return (
-    <button className={cx('btn-ghost', perm === 'denied' && 'opacity-50')} disabled={perm === 'denied'} onClick={async () => setPerm(await Notification.requestPermission())}>
+    <button
+      className={cx('btn-ghost', perm === 'denied' && 'opacity-50')}
+      disabled={perm === 'denied'}
+      onClick={async () => setPerm(await Notification.requestPermission())}
+    >
       <Icon name="bell" size={18} /> {perm === 'denied' ? 'Blocked in browser' : 'Enable notifications'}
     </button>
   );

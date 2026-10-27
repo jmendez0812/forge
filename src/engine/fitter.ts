@@ -30,7 +30,12 @@ export interface FitOptions {
 }
 
 const sum = (xs: readonly Macros[]): Macros =>
-  xs.reduce((a, m) => ({ kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }), { kcal: 0, p: 0, c: 0, f: 0 });
+  xs.reduce((a, m) => ({ kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }), {
+    kcal: 0,
+    p: 0,
+    c: 0,
+    f: 0,
+  });
 
 const scaleM = (m: Macros, s: number): Macros => ({
   kcal: Math.round(m.kcal * s),
@@ -41,7 +46,7 @@ const scaleM = (m: Macros, s: number): Macros => ({
 
 /**
  * Plan Fitter: core slots are always eaten; picks the subset of flex slots and a uniform portion
- * scale (±15%) that lands closest to the kcal target while keeping protein ≥ 95% of target.
+ * scale (±15%, shakes excluded) that lands closest to the kcal target while keeping protein ≥ 95% of target.
  * Prefers unscaled portions when the difference is small.
  */
 export function fitPlanDay(day: MealPlanDay, opts: FitOptions): FitResult {
@@ -62,13 +67,15 @@ export function fitPlanDay(day: MealPlanDay, opts: FitOptions): FitResult {
   let best: { mask: number; scale: number; score: number } | null = null;
   for (let mask = 0; mask < 1 << flexIdx.length; mask++) {
     const inc = slots.filter((s, i) => s.core || (mask & (1 << flexIdx.indexOf(i))) !== 0);
-    const base = sum(inc);
+    // Shakes are fixed recipes: only food portions scale.
+    const fixed = sum(inc.filter((s) => s.slot === 'shake'));
+    const base = sum(inc.filter((s) => s.slot !== 'shake'));
     if (base.kcal <= 0) continue;
     const steps = Math.round(maxScale * 100);
     for (let k = -steps; k <= steps; k++) {
       const s = 1 + k / 100;
-      const kcal = base.kcal * s;
-      const protein = base.p * s;
+      const kcal = fixed.kcal + base.kcal * s;
+      const protein = fixed.p + base.p * s;
       const score =
         Math.abs(kcal - opts.kcalTarget) +
         (protein < minP ? 10_000 + (minP - protein) * 10 : 0) +
@@ -80,7 +87,11 @@ export function fitPlanDay(day: MealPlanDay, opts: FitOptions): FitResult {
   const scale = best?.scale ?? 1;
   const fitted: FittedSlot[] = slots.map((s, i) => {
     const included = s.core || (mask & (1 << flexIdx.indexOf(i))) !== 0;
-    return { ...s, included, scaled: included ? scaleM(s, scale) : { kcal: 0, p: 0, c: 0, f: 0 } };
+    return {
+      ...s,
+      included,
+      scaled: included ? scaleM(s, s.slot === 'shake' ? 1 : scale) : { kcal: 0, p: 0, c: 0, f: 0 },
+    };
   });
   const totals = sum(fitted.map((s) => s.scaled));
   return {
@@ -97,8 +108,26 @@ export function fitPlanDay(day: MealPlanDay, opts: FitOptions): FitResult {
 
 /** Lean protein add-ons used in cut phases, when bulk meals alone can't reach a 210 g target. */
 export const CUT_BOOSTERS: readonly PlanSlot[] = [
-  { slot: 'post', name: 'Extra whey scoop', items: ['1 scoop whey'], kcal: 120, p: 24, c: 3, f: 2, core: false },
-  { slot: 'night', name: 'Nonfat Greek yogurt cup', items: ['1 c nonfat Greek yogurt'], kcal: 130, p: 23, c: 9, f: 0, core: false },
+  {
+    slot: 'post',
+    name: 'Extra whey scoop',
+    items: ['1 scoop whey'],
+    kcal: 120,
+    p: 24,
+    c: 3,
+    f: 2,
+    core: false,
+  },
+  {
+    slot: 'night',
+    name: 'Nonfat Greek yogurt cup',
+    items: ['1 c nonfat Greek yogurt'],
+    kcal: 130,
+    p: 23,
+    c: 9,
+    f: 0,
+    core: false,
+  },
 ];
 
 export interface LiquidOption extends Macros {
@@ -128,7 +157,10 @@ export function lowAppetitePlan(remainingKcal: number, options: readonly LiquidO
 /** Find meals (any weekday, same slot type) closest in macros, for "swap meal". */
 export function similarMeals(target: PlanSlot, pool: readonly PlanSlot[], n = 4): PlanSlot[] {
   const dist = (a: Macros, b: Macros) =>
-    Math.abs(a.kcal - b.kcal) / 50 + Math.abs(a.p - b.p) / 5 + Math.abs(a.c - b.c) / 15 + Math.abs(a.f - b.f) / 6;
+    Math.abs(a.kcal - b.kcal) / 50 +
+    Math.abs(a.p - b.p) / 5 +
+    Math.abs(a.c - b.c) / 15 +
+    Math.abs(a.f - b.f) / 6;
   return pool
     .filter((p) => p.slot === target.slot && p.name !== target.name)
     .sort((a, b) => dist(a, target) - dist(b, target))

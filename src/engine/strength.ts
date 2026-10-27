@@ -25,7 +25,10 @@ export interface PRRecord {
 export const PR_REPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
 /** Best weight lifted for at least N reps, for N = 1…12, plus the best e1RM. */
-export function prTable(sets: readonly HistSet[]): { byReps: Map<number, PRRecord>; bestE1rm: PRRecord | null } {
+export function prTable(sets: readonly HistSet[]): {
+  byReps: Map<number, PRRecord>;
+  bestE1rm: PRRecord | null;
+} {
   const byReps = new Map<number, PRRecord>();
   let bestE1rm: PRRecord | null = null;
   for (const s of sets) {
@@ -107,7 +110,10 @@ export function isStalled(sessionBests: readonly number[]): boolean {
 }
 
 /** Strength score = (bench + squat + deadlift e1RM) ÷ bodyweight. */
-export function strengthScore(e: { bench: number; squat: number; deadlift: number }, bodyweight: number): number {
+export function strengthScore(
+  e: { bench: number; squat: number; deadlift: number },
+  bodyweight: number,
+): number {
   if (bodyweight <= 0) return 0;
   return (e.bench + e.squat + e.deadlift) / bodyweight;
 }

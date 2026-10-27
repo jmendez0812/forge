@@ -47,7 +47,12 @@ export function suggestNext(opts: {
   const [min, max] = opts.repRange;
   const sessions = opts.history.filter((s) => working(s).length > 0);
   if (!sessions.length) {
-    return { weight: opts.fallbackWeight, action: 'start', reason: 'Starting weight from the plan.', repGoal: min };
+    return {
+      weight: opts.fallbackWeight,
+      action: 'start',
+      reason: 'Starting weight from the plan.',
+      repGoal: min,
+    };
   }
   const last = working(sessions[0]);
   const lastWeight = Math.max(...last.map((s) => s.weightLb));
@@ -68,16 +73,29 @@ export function suggestNext(opts: {
   }
   if (missedStreak >= 3) {
     const w = roundLoad(lastWeight * 0.9, opts.equipment);
-    return { weight: w, action: 'reduce', reason: `Below ${min} reps for ${missedStreak} sessions — reset 10% and rebuild.`, repGoal: min };
+    return {
+      weight: w,
+      action: 'reduce',
+      reason: `Below ${min} reps for ${missedStreak} sessions — reset 10% and rebuild.`,
+      repGoal: min,
+    };
   }
   if (missedStreak === 2) {
-    return { weight: lastWeight, action: 'hold', reason: `Below ${min} reps twice — hold the weight and focus on form.`, repGoal: min };
+    return {
+      weight: lastWeight,
+      action: 'hold',
+      reason: `Below ${min} reps twice — hold the weight and focus on form.`,
+      repGoal: min,
+    };
   }
   const best = Math.max(...topSets.map((s) => s.reps));
   return {
     weight: lastWeight,
     action: 'hold',
-    reason: best >= max ? `Same weight — bring every set up to ${max} reps, then it goes up.` : `Same weight — beat ${best} reps (aim for ${best + 1}).`,
+    reason:
+      best >= max
+        ? `Same weight — bring every set up to ${max} reps, then it goes up.`
+        : `Same weight — beat ${best} reps (aim for ${best + 1}).`,
     repGoal: Math.min(max, best + 1),
   };
 }
@@ -139,7 +157,11 @@ export function warmupRamp(workingWeight: number, equipment: Equipment): WarmupS
 }
 
 /** Deload rule: drop the last set (−20% volume), 60–65% of normal load. */
-export function deloadPrescription(sets: number, weight: number, equipment: Equipment): { sets: number; weight: number } {
+export function deloadPrescription(
+  sets: number,
+  weight: number,
+  equipment: Equipment,
+): { sets: number; weight: number } {
   return { sets: Math.max(1, sets - 1), weight: roundLoad(weight * 0.625, equipment) };
 }
 

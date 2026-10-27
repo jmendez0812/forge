@@ -85,8 +85,15 @@ export async function exportAll(db: ForgeDB): Promise<Backup> {
     tables[t] = await db.table(t).toArray();
   }
   const photos = await db.photos.toArray();
-  tables.photos = await Promise.all(photos.map(async ({ blob, ...meta }) => ({ ...meta, dataUrl: await blobToDataUrl(blob) })));
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), tables } as Backup;
+  tables.photos = await Promise.all(
+    photos.map(async ({ blob, ...meta }) => ({ ...meta, dataUrl: await blobToDataUrl(blob) })),
+  );
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    tables,
+  } as Backup;
 }
 
 export interface ImportDiff {
@@ -117,7 +124,10 @@ export async function importAll(db: ForgeDB, backup: Backup): Promise<void> {
     for (const t of TABLES) {
       await db.table(t).clear();
       if (t === 'photos') {
-        const rows = backup.tables.photos.map(({ dataUrl, ...meta }) => ({ ...meta, blob: dataUrlToBlob(dataUrl) }));
+        const rows = backup.tables.photos.map(({ dataUrl, ...meta }) => ({
+          ...meta,
+          blob: dataUrlToBlob(dataUrl),
+        }));
         await db.photos.bulkAdd(rows);
       } else {
         await db.table(t).bulkAdd(backup.tables[t]);

@@ -22,7 +22,12 @@ describe('database seed + backup', () => {
     await seedIfNeeded(db);
     await db.weights.add({ id: 'w1', date: '2026-10-26', lb: 140, source: 'manual' });
     const bytes = new Uint8Array([137, 80, 78, 71, 1, 2, 3, 250]);
-    await db.photos.add({ id: 'ph1', date: '2026-10-26', angle: 'front', blob: new Blob([bytes], { type: 'image/jpeg' }) });
+    await db.photos.add({
+      id: 'ph1',
+      date: '2026-10-26',
+      angle: 'front',
+      blob: new Blob([bytes], { type: 'image/jpeg' }),
+    });
 
     const backup = JSON.parse(JSON.stringify(await exportAll(db)));
     await resetAll(db);
@@ -43,6 +48,19 @@ describe('database seed + backup', () => {
     }
   });
 
+  it('second big shake in a day returns a GI warning (but still logs)', async () => {
+    // actions.ts writes to the app's singleton DB.
+    const { logShake } = await import('./actions');
+    const { db: appDb } = await import('./db');
+    await seedIfNeeded(appDb);
+    const classic = (await appDb.shakes.get('classic'))!;
+    const lean = (await appDb.shakes.get('lean'))!;
+    expect((await logShake(classic, '2026-10-26')).giWarning).toBe(false);
+    expect((await logShake(lean, '2026-10-26')).giWarning).toBe(false);
+    expect((await logShake(classic, '2026-10-26')).giWarning).toBe(true);
+    expect(await appDb.foodLogs.where('date').equals('2026-10-26').count()).toBe(3);
+  });
+
   it('rejects malformed backups', async () => {
     const db = fresh();
     expect((await parseBackup(db, { format: 'nope' })).ok).toBe(false);
@@ -52,7 +70,18 @@ describe('database seed + backup', () => {
     const db = fresh();
     await seedIfNeeded(db);
     const dump = JSON.stringify(await exportAll(db)).toLowerCase();
-    for (const banned of ['peptide', 'bpc-157', 'tb-500', 'mcg', 'testosterone cypionate', 'hgh', 'ipamorelin', 'accession', 'phone', 'dr.']) {
+    for (const banned of [
+      'peptide',
+      'bpc-157',
+      'tb-500',
+      'mcg',
+      'testosterone cypionate',
+      'hgh',
+      'ipamorelin',
+      'accession',
+      'phone',
+      'dr.',
+    ]) {
       expect(dump).not.toContain(banned);
     }
     expect(dump).not.toMatch(/\(\d{3}\)\s?\d{3}-\d{4}/);

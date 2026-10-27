@@ -181,21 +181,46 @@ export interface WeekSummary {
 /** Exactly three specific recommendations for the weekly review. */
 export function weeklyRecommendations(w: WeekSummary, band: readonly [number, number]): string[] {
   const recs: { p: number; t: string }[] = [];
-  if (w.shakes < 6) recs.push({ p: 10, t: `Only ${w.shakes}/7 shakes — prep the dry mix the night before and set the 10:00 reminder.` });
+  if (w.shakes < 6)
+    recs.push({
+      p: 10,
+      t: `Only ${w.shakes}/7 shakes — prep the dry mix the night before and set the 10:00 reminder.`,
+    });
   if (w.avgKcal !== null && w.avgKcal < w.kcalTarget * 0.9)
-    recs.push({ p: 9, t: `Calories averaged ${Math.round(w.avgKcal)} vs ${w.kcalTarget}. Add one flex slot (≈350 kcal) on lighter days.` });
+    recs.push({
+      p: 9,
+      t: `Calories averaged ${Math.round(w.avgKcal)} vs ${w.kcalTarget}. Add one flex slot (≈350 kcal) on lighter days.`,
+    });
   if (w.avgProtein !== null && w.avgProtein < w.proteinTarget * 0.95)
-    recs.push({ p: 8, t: `Protein ${Math.round(w.avgProtein)} g vs ${w.proteinTarget} g — add whey + milk post-workout.` });
+    recs.push({
+      p: 8,
+      t: `Protein ${Math.round(w.avgProtein)} g vs ${w.proteinTarget} g — add whey + milk post-workout.`,
+    });
   if (w.weightDelta !== null && band[1] > 0 && w.weightDelta < band[0])
-    recs.push({ p: 7, t: `Trend moved ${w.weightDelta.toFixed(1)} lb — below the ${band[0]}–${band[1]} lb/wk band. Consider +150 kcal.` });
+    recs.push({
+      p: 7,
+      t: `Trend moved ${w.weightDelta.toFixed(1)} lb — below the ${band[0]}–${band[1]} lb/wk band. Consider +150 kcal.`,
+    });
   if (w.weightDelta !== null && band[1] > 0 && w.weightDelta > band[1] + 0.25)
-    recs.push({ p: 7, t: `Trend up ${w.weightDelta.toFixed(1)} lb — faster than needed. Trim 150 kcal to keep it lean.` });
-  if (w.sleepAvg !== null && w.sleepAvg < 7) recs.push({ p: 6, t: `Sleep averaged ${w.sleepAvg.toFixed(1)} h — lights out 30 min earlier.` });
+    recs.push({
+      p: 7,
+      t: `Trend up ${w.weightDelta.toFixed(1)} lb — faster than needed. Trim 150 kcal to keep it lean.`,
+    });
+  if (w.sleepAvg !== null && w.sleepAvg < 7)
+    recs.push({ p: 6, t: `Sleep averaged ${w.sleepAvg.toFixed(1)} h — lights out 30 min earlier.` });
   if (w.sessions < w.plannedSessions)
-    recs.push({ p: 5, t: `${w.sessions}/${w.plannedSessions} sessions — on busy days use low-energy mode instead of skipping.` });
+    recs.push({
+      p: 5,
+      t: `${w.sessions}/${w.plannedSessions} sessions — on busy days use low-energy mode instead of skipping.`,
+    });
   const low = w.setsByMuscle.filter((m) => m.sets > 0 && m.sets < 10).map((m) => m.muscle);
-  if (low.length) recs.push({ p: 4, t: `Low weekly sets for ${low.slice(0, 3).join(', ')} — add a set where it fits.` });
-  if (w.prs.length) recs.push({ p: 3, t: `${w.prs.length} PR${w.prs.length > 1 ? 's' : ''} this week — repeat the same warm-up and sleep routine.` });
+  if (low.length)
+    recs.push({ p: 4, t: `Low weekly sets for ${low.slice(0, 3).join(', ')} — add a set where it fits.` });
+  if (w.prs.length)
+    recs.push({
+      p: 3,
+      t: `${w.prs.length} PR${w.prs.length > 1 ? 's' : ''} this week — repeat the same warm-up and sleep routine.`,
+    });
   const fill = [
     'Keep logging weight daily — the trend line needs data, not perfection.',
     'Take progress photos on Sunday in the same light.',

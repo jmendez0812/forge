@@ -25,22 +25,50 @@ describe('adaptive calories', () => {
 
 describe('readiness', () => {
   it('perfect inputs → Go hard', () => {
-    const r = readiness({ sleepH: 8.5, energy: 10, soreness: 1, stress: 1, yesterdayKcalRatio: 1, recovery7dAvg: 10 });
+    const r = readiness({
+      sleepH: 8.5,
+      energy: 10,
+      soreness: 1,
+      stress: 1,
+      yesterdayKcalRatio: 1,
+      recovery7dAvg: 10,
+    });
     expect(r.score).toBe(100);
     expect(r.band).toBe('go');
     expect(r.confidence).toBeCloseTo(1);
   });
   it('poor inputs → Dial it back + low-energy suggestion', () => {
-    const r = readiness({ sleepH: 5, energy: 3, soreness: 8, stress: 8, yesterdayKcalRatio: 0.7, recovery7dAvg: 4 });
+    const r = readiness({
+      sleepH: 5,
+      energy: 3,
+      soreness: 8,
+      stress: 8,
+      yesterdayKcalRatio: 0.7,
+      recovery7dAvg: 4,
+    });
     expect(r.band).toBe('dial');
     expect(r.suggestLowEnergy).toBe(true);
   });
   it('weights: sleep 30 / energy 20 / soreness 20 / stress 10 / fuel 10 / 7d 10', () => {
-    const r = readiness({ sleepH: 8, energy: 1, soreness: 10, stress: 10, yesterdayKcalRatio: 0.5, recovery7dAvg: 1 });
+    const r = readiness({
+      sleepH: 8,
+      energy: 1,
+      soreness: 10,
+      stress: 10,
+      yesterdayKcalRatio: 0.5,
+      recovery7dAvg: 1,
+    });
     expect(r.score).toBe(30);
   });
   it('missing data → neutral with low confidence', () => {
-    const r = readiness({ sleepH: null, energy: null, soreness: null, stress: null, yesterdayKcalRatio: null, recovery7dAvg: null });
+    const r = readiness({
+      sleepH: null,
+      energy: null,
+      soreness: null,
+      stress: null,
+      yesterdayKcalRatio: null,
+      recovery7dAvg: null,
+    });
     expect(r.score).toBe(60);
     expect(r.confidence).toBe(0);
   });
@@ -62,13 +90,25 @@ describe('streaks & adherence', () => {
     expect(shakeStreak(s, '2026-10-28')).toBe(0);
   });
   it('training streak: rest days (Sun) do not break it', () => {
-    const done = new Set(['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-02']);
+    const done = new Set([
+      '2026-10-26',
+      '2026-10-27',
+      '2026-10-28',
+      '2026-10-29',
+      '2026-10-30',
+      '2026-10-31',
+      '2026-11-02',
+    ]);
     expect(trainingStreak(done, '2026-11-02', [7])).toBe(7);
     expect(trainingStreak(new Set(['2026-10-26', '2026-10-28']), '2026-10-28', [7])).toBe(1);
   });
   it('adherence = mean of checks; rest days exclude the workout', () => {
-    expect(adherenceScore([{ workoutDone: true, kcalOk: true, proteinOk: true, supplementsOk: true }])).toBe(1);
-    expect(adherenceScore([{ workoutDone: null, kcalOk: true, proteinOk: false, supplementsOk: true }])).toBeCloseTo(2 / 3);
+    expect(adherenceScore([{ workoutDone: true, kcalOk: true, proteinOk: true, supplementsOk: true }])).toBe(
+      1,
+    );
+    expect(
+      adherenceScore([{ workoutDone: null, kcalOk: true, proteinOk: false, supplementsOk: true }]),
+    ).toBeCloseTo(2 / 3);
     expect(adherenceScore([])).toBe(0);
   });
 });
@@ -96,7 +136,13 @@ describe('insights', () => {
     expect(generateInsights(base)).toEqual([]);
   });
   it('ranks shake misses and recovery issues highest', () => {
-    const out = generateInsights({ ...base, shakeMissedThisWeek: 2, recoveryAvg7: 5.5, sleepAvg7: 6.2, weeklyRates: [0.1, 0.0] });
+    const out = generateInsights({
+      ...base,
+      shakeMissedThisWeek: 2,
+      recoveryAvg7: 5.5,
+      sleepAvg7: 6.2,
+      weeklyRates: [0.1, 0.0],
+    });
     expect(out[0].id).toBe('shake-missed');
     expect(out[1].id).toBe('recovery-low');
     expect(out.map((i) => i.id)).toContain('weight-flat');
@@ -115,14 +161,33 @@ describe('insights', () => {
   });
   it('weekly review always yields 3 recommendations', () => {
     const recs = weeklyRecommendations(
-      { start: '2026-10-26', adherencePct: 80, avgKcal: 2600, kcalTarget: 3050, avgProtein: 150, proteinTarget: 170, weightDelta: 0.1, sleepAvg: 6.5, sessions: 5, plannedSessions: 6, shakes: 4, prs: [], setsByMuscle: [] },
+      {
+        start: '2026-10-26',
+        adherencePct: 80,
+        avgKcal: 2600,
+        kcalTarget: 3050,
+        avgProtein: 150,
+        proteinTarget: 170,
+        weightDelta: 0.1,
+        sleepAvg: 6.5,
+        sessions: 5,
+        plannedSessions: 6,
+        shakes: 4,
+        prs: [],
+        setsByMuscle: [],
+      },
       [0.5, 0.75],
     );
     expect(recs).toHaveLength(3);
     expect(recs[0]).toContain('shakes');
   });
   it('shake correlation', () => {
-    expect(shakeCorrelation([{ shakes: 7, deltaLb: 0.8 }, { shakes: 3, deltaLb: 0.1 }])).toEqual({ highAvg: 0.8, lowAvg: 0.1, nHigh: 1, nLow: 1 });
+    expect(
+      shakeCorrelation([
+        { shakes: 7, deltaLb: 0.8 },
+        { shakes: 3, deltaLb: 0.1 },
+      ]),
+    ).toEqual({ highAvg: 0.8, lowAvg: 0.1, nHigh: 1, nLow: 1 });
     expect(shakeCorrelation([{ shakes: 7, deltaLb: 0.8 }])).toBeNull();
   });
 });
@@ -135,7 +200,10 @@ describe('grocery list', () => {
     expect(parseIngredient('salt to taste').qty).toBe(1);
   });
   it('sums across the week and groups by aisle', () => {
-    const g = buildGroceryList([['4 eggs', '1 c whole milk'], ['2 eggs', '1 tbsp peanut butter', '1 c almond milk']]);
+    const g = buildGroceryList([
+      ['4 eggs', '1 c whole milk'],
+      ['2 eggs', '1 tbsp peanut butter', '1 c almond milk'],
+    ]);
     const dairy = g.find((x) => x.aisle === 'Dairy & Eggs')!;
     expect(dairy.items.find((i) => i.name === 'eggs')!.qty).toBe(6);
     expect(aisleFor('peanut butter')).toBe('Pantry');

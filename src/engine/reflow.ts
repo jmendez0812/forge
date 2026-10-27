@@ -13,7 +13,11 @@ export interface PhaseDiff {
  * "I'm behind": push the current phase's end and every later phase forward by N weeks.
  * Finished phases (and all logged history) are untouched.
  */
-export function reflowPhases(phases: readonly Phase[], today: DateKey, weeks: number): { phases: Phase[]; diff: PhaseDiff[] } {
+export function reflowPhases(
+  phases: readonly Phase[],
+  today: DateKey,
+  weeks: number,
+): { phases: Phase[]; diff: PhaseDiff[] } {
   const days = Math.round(weeks * 7);
   const diff: PhaseDiff[] = [];
   const next = sortPhases(phases).map((p) => {

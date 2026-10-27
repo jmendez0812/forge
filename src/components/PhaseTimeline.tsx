@@ -17,7 +17,19 @@ const TYPE_COLOR: Record<Phase['type'], string> = {
  * Horizontal track with today marker and deload flags. In edit mode, drag the boundary between
  * two phases to move it (snaps to whole days).
  */
-export function PhaseTimeline({ phases, today, onBoundaryChange, editable, compact }: { phases: Phase[]; today: DateKey; editable?: boolean; compact?: boolean; onBoundaryChange?: (leftId: string, newEnd: DateKey) => void }) {
+export function PhaseTimeline({
+  phases,
+  today,
+  onBoundaryChange,
+  editable,
+  compact,
+}: {
+  phases: Phase[];
+  today: DateKey;
+  editable?: boolean;
+  compact?: boolean;
+  onBoundaryChange?: (leftId: string, newEnd: DateKey) => void;
+}) {
   const sorted = sortPhases(phases);
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; days: number } | null>(null);
@@ -33,7 +45,8 @@ export function PhaseTimeline({ phases, today, onBoundaryChange, editable, compa
     e.preventDefault();
     const rect = ref.current.getBoundingClientRect();
     const startX = e.clientX;
-    const move = (ev: PointerEvent) => setDrag({ id: p.id, days: Math.round(((ev.clientX - startX) / rect.width) * total) });
+    const move = (ev: PointerEvent) =>
+      setDrag({ id: p.id, days: Math.round(((ev.clientX - startX) / rect.width) * total) });
     const up = (ev: PointerEvent) => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
@@ -56,13 +69,24 @@ export function PhaseTimeline({ phases, today, onBoundaryChange, editable, compa
           const width = pct(addDays(pEnd, 1 + dragDays)) - left;
           const color = TYPE_COLOR[p.type];
           return (
-            <div key={p.id} className="absolute top-0 h-full" style={{ left: `${left}%`, width: `${Math.max(0.5, width)}%` }}>
+            <div
+              key={p.id}
+              className="absolute top-0 h-full"
+              style={{ left: `${left}%`, width: `${Math.max(0.5, width)}%` }}
+            >
               <div
                 className="mx-[1px] flex h-full items-center overflow-hidden rounded-lg px-1.5"
-                style={{ background: `linear-gradient(180deg, ${color}55, ${color}22)`, border: `1px solid ${color}66` }}
+                style={{
+                  background: `linear-gradient(180deg, ${color}55, ${color}22)`,
+                  border: `1px solid ${color}66`,
+                }}
                 title={`${p.name}: ${fmtKey(p.startDate)} – ${fmtKey(pEnd)}`}
               >
-                {!compact && <span className="truncate text-[10px] font-semibold text-white/90">{p.type === 'deload' ? '⚑ Deload' : p.name}</span>}
+                {!compact && (
+                  <span className="truncate text-[10px] font-semibold text-white/90">
+                    {p.type === 'deload' ? '⚑ Deload' : p.name}
+                  </span>
+                )}
               </div>
               {editable && i < sorted.length - 1 && (
                 <button
@@ -78,8 +102,16 @@ export function PhaseTimeline({ phases, today, onBoundaryChange, editable, compa
             </div>
           );
         })}
-        <motion.div className="pointer-events-none absolute -bottom-1 -top-1 w-0.5 rounded bg-white" style={{ left: `${todayPct}%`, boxShadow: '0 0 calc(10px * var(--glow)) #fff' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-          <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-bold uppercase tracking-wider text-white">Today</span>
+        <motion.div
+          className="pointer-events-none absolute -bottom-1 -top-1 w-0.5 rounded bg-white"
+          style={{ left: `${todayPct}%`, boxShadow: '0 0 calc(10px * var(--glow)) #fff' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+        >
+          <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-bold uppercase tracking-wider text-white">
+            Today
+          </span>
         </motion.div>
       </div>
       {!compact && (

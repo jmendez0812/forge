@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "icons": "pwa-assets-generator --preset minimal-2023 public/logo.svg"
+    "icons": "pwa-assets-generator --preset minimal-2023 public/logo.svg",
+    "e2e": "playwright test",
+    "screenshots": "node -e \"process.env.SCREENSHOTS='1';require('child_process').execSync('npx playwright test -g tabs',{stdio:'inherit',env:process.env})\""
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.1",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",

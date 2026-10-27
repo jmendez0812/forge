@@ -21,7 +21,14 @@ import { addDays, rangeKeys, startOfWeek, weekday, type DateKey } from '@/engine
 import { CUT_BOOSTERS, fitPlanDay, type FitResult } from '@/engine/fitter';
 import type { InsightContext, WeekSummary } from '@/engine/insights';
 import { activePhase, blockInfo, targetsFor, weeklyTable, type Targets } from '@/engine/phase';
-import { deloadPrescription, lowEnergyPrescription, suggestNext, warmupRamp, type SessionHistory, type Suggestion } from '@/engine/progression';
+import {
+  deloadPrescription,
+  lowEnergyPrescription,
+  suggestNext,
+  warmupRamp,
+  type SessionHistory,
+  type Suggestion,
+} from '@/engine/progression';
 import { coachLine, readiness, recoveryScore, type Readiness } from '@/engine/readiness';
 import { e1rm, isStalled, muscleVolume, type HistSet } from '@/engine/strength';
 import { adherenceScore, shakeStreak, trainingStreak, type DayAdherence } from '@/engine/streaks';
@@ -71,7 +78,8 @@ export function programDayFor(core: Pick<Core, 'programDays'>, date: DateKey): P
   return core.programDays.find((d) => d.weekday === weekday(date));
 }
 
-export const restWeekdays = (days: readonly ProgramDay[]) => days.filter((d) => d.focus === 'rest').map((d) => d.weekday);
+export const restWeekdays = (days: readonly ProgramDay[]) =>
+  days.filter((d) => d.focus === 'rest').map((d) => d.weekday);
 
 // ── Weight ────────────────────────────────────────────────────────────────
 
@@ -96,7 +104,9 @@ export function weightStats(weights: readonly WeightEntry[], today: DateKey): We
     rate14: enough ? weeklyRate(trend, today, 14) : null,
     rate4w: trend.length >= 7 ? weeklyRate(trend, today, 28) : null,
     samples: weeklyRateSamples(trend, today, 4),
-    weeklyRates: [weeklyRate(trend, today, 8), weeklyRate(trend, addDays(today, -7), 8)].filter((x): x is number => x !== null),
+    weeklyRates: [weeklyRate(trend, today, 8), weeklyRate(trend, addDays(today, -7), 8)].filter(
+      (x): x is number => x !== null,
+    ),
   };
 }
 
@@ -104,14 +114,22 @@ export function weightStats(weights: readonly WeightEntry[], today: DateKey): We
 
 export const completed = (sessions: readonly WorkoutSession[]) => sessions.filter((s) => s.endedAt !== null);
 
-export function sessionHistory(exerciseId: string, sessions: readonly WorkoutSession[], excludeId?: string): SessionHistory[] {
+export function sessionHistory(
+  exerciseId: string,
+  sessions: readonly WorkoutSession[],
+  excludeId?: string,
+): SessionHistory[] {
   return completed(sessions)
     .filter((s) => s.id !== excludeId && s.sets.some((x) => x.exerciseId === exerciseId && x.completed))
     .sort((a, b) => b.startedAt - a.startedAt)
     .map((s) => ({ date: s.date, sets: s.sets.filter((x) => x.exerciseId === exerciseId) }));
 }
 
-export function histSets(exerciseId: string, sessions: readonly WorkoutSession[], excludeId?: string): HistSet[] {
+export function histSets(
+  exerciseId: string,
+  sessions: readonly WorkoutSession[],
+  excludeId?: string,
+): HistSet[] {
   const out: HistSet[] = [];
   for (const s of sessions) {
     if (s.id === excludeId) continue;
@@ -157,16 +175,41 @@ export function planExerciseSets(
   const out: SetLog[] = [];
   if (ex.isCompound && weight > 0) {
     warmupRamp(weight, ex.equipment).forEach((w, i) =>
-      out.push({ id: sid(), exerciseId: ex.id, setIndex: i, weightLb: w.weight, reps: w.reps, rpe: null, isWarmup: true, completed: false, isPR: false }),
+      out.push({
+        id: sid(),
+        exerciseId: ex.id,
+        setIndex: i,
+        weightLb: w.weight,
+        reps: w.reps,
+        rpe: null,
+        isWarmup: true,
+        completed: false,
+        isPR: false,
+      }),
     );
   }
   for (let i = 0; i < sets; i++) {
-    out.push({ id: sid(), exerciseId: ex.id, setIndex: i, weightLb: weight, reps, rpe: null, isWarmup: false, completed: false, isPR: false });
+    out.push({
+      id: sid(),
+      exerciseId: ex.id,
+      setIndex: i,
+      weightLb: weight,
+      reps,
+      rpe: null,
+      isWarmup: false,
+      completed: false,
+      isPR: false,
+    });
   }
   return { sets: out, suggestion: { ...suggestion, weight } };
 }
 
-export function buildSession(day: ProgramDay, exMap: ReadonlyMap<string, Exercise>, sessions: readonly WorkoutSession[], opts: BuildOptions): WorkoutSession {
+export function buildSession(
+  day: ProgramDay,
+  exMap: ReadonlyMap<string, Exercise>,
+  sessions: readonly WorkoutSession[],
+  opts: BuildOptions,
+): WorkoutSession {
   const sets: SetLog[] = [];
   const order: string[] = [];
   const slotOf: Record<string, string> = {};
@@ -204,13 +247,20 @@ export function plannedWorkingSets(day: ProgramDay | undefined, deload: boolean)
   return day.exerciseSlots.reduce((a, s) => a + (deload ? Math.max(1, s.sets - 1) : s.sets), 0);
 }
 
-export function bestE1rmByDate(exerciseId: string, sessions: readonly WorkoutSession[]): { date: DateKey; e1rm: number; volume: number }[] {
+export function bestE1rmByDate(
+  exerciseId: string,
+  sessions: readonly WorkoutSession[],
+): { date: DateKey; e1rm: number; volume: number }[] {
   return completed(sessions)
     .filter((s) => s.sets.some((x) => x.exerciseId === exerciseId && x.completed && !x.isWarmup))
     .sort((a, b) => a.startedAt - b.startedAt)
     .map((s) => {
       const w = s.sets.filter((x) => x.exerciseId === exerciseId && x.completed && !x.isWarmup);
-      return { date: s.date, e1rm: Math.max(...w.map((x) => e1rm(x.weightLb, x.reps))), volume: w.reduce((a, x) => a + x.weightLb * x.reps, 0) };
+      return {
+        date: s.date,
+        e1rm: Math.max(...w.map((x) => e1rm(x.weightLb, x.reps))),
+        volume: w.reduce((a, x) => a + x.weightLb * x.reps, 0),
+      };
     });
 }
 
@@ -222,7 +272,11 @@ export function big3(core: Core): { bench: number; squat: number; deadlift: numb
     const h = bestE1rmByDate(id, core.sessions);
     return h.length ? Math.max(...h.map((x) => x.e1rm)) : fallback;
   };
-  return { bench: best(BIG3.bench, start.bench), squat: best(BIG3.squat, start.squat), deadlift: best(BIG3.deadlift, start.deadlift) };
+  return {
+    bench: best(BIG3.bench, start.bench),
+    squat: best(BIG3.squat, start.squat),
+    deadlift: best(BIG3.deadlift, start.deadlift),
+  };
 }
 
 export function weekMuscleSets(core: Core, from: DateKey, to: DateKey) {
@@ -235,17 +289,29 @@ export function weekMuscleSets(core: Core, from: DateKey, to: DateKey) {
 export function stalledLifts(core: Core): string[] {
   const out: string[] = [];
   for (const ex of core.exercises.filter((e) => e.isCompound)) {
-    const bests = bestE1rmByDate(ex.id, core.sessions).map((x) => x.e1rm).reverse();
+    const bests = bestE1rmByDate(ex.id, core.sessions)
+      .map((x) => x.e1rm)
+      .reverse();
     if (isStalled(bests)) out.push(ex.name);
   }
   return out;
 }
 
-export function recentPRs(core: Core, from: DateKey): { name: string; weight: number; reps: number; date: DateKey }[] {
+export function recentPRs(
+  core: Core,
+  from: DateKey,
+): { name: string; weight: number; reps: number; date: DateKey }[] {
   return completed(core.sessions)
     .filter((s) => s.date >= from)
     .flatMap((s) =>
-      s.sets.filter((x) => x.isPR && x.completed).map((x) => ({ name: core.exMap.get(x.exerciseId)?.name ?? x.exerciseId, weight: x.weightLb, reps: x.reps, date: s.date })),
+      s.sets
+        .filter((x) => x.isPR && x.completed)
+        .map((x) => ({
+          name: core.exMap.get(x.exerciseId)?.name ?? x.exerciseId,
+          weight: x.weightLb,
+          reps: x.reps,
+          date: s.date,
+        })),
     );
 }
 
@@ -255,7 +321,12 @@ export const recoveryOn = (rows: readonly Recovery[], date: DateKey) => rows.fin
 
 export function recoveryAvg(rows: readonly Recovery[], today: DateKey, days = 7): number | null {
   const from = addDays(today, -(days - 1));
-  return mean(rows.filter((r) => r.date >= from && r.date <= today).map(recoveryScore).filter((x): x is number => x !== null));
+  return mean(
+    rows
+      .filter((r) => r.date >= from && r.date <= today)
+      .map(recoveryScore)
+      .filter((x): x is number => x !== null),
+  );
 }
 
 export function readinessFor(core: Core, today: DateKey): { r: Readiness; line: string } {
@@ -295,7 +366,9 @@ export function fittedPlan(core: Core, date: DateKey): FitResult | null {
 }
 
 export function defaultShakeKcal(core: Core, date: DateKey): number {
-  return effectiveTargets(core, date).phase?.type === 'cut' ? (core.shakes.find((s) => s.lean)?.kcal ?? 380) : 1100;
+  return effectiveTargets(core, date).phase?.type === 'cut'
+    ? (core.shakes.find((s) => s.lean)?.kcal ?? 380)
+    : 1100;
 }
 
 // ── Adherence / insights ────────────────────────────────────────────────
@@ -332,7 +405,13 @@ export function streaks(core: Core, today: DateKey) {
 }
 
 export function expectedWeightOn(core: Core, date: DateKey): number | null {
-  const rows = weeklyTable(core.phases, core.profile.startDate, core.settings.startWeightLb, core.settings.startLifts, 60);
+  const rows = weeklyTable(
+    core.phases,
+    core.profile.startDate,
+    core.settings.startWeightLb,
+    core.settings.startLifts,
+    60,
+  );
   const row = rows.find((r) => r.start <= date && date <= r.end);
   return row ? row.targetLb : null;
 }
@@ -345,7 +424,9 @@ export function insightContext(core: Core, today: DateKey, nowMin: number): Insi
   const daysSoFar = rangeKeys(weekStart, today).filter((d) => d !== today || nowMin >= 12 * 60);
   const last7 = rangeKeys(addDays(today, -6), today);
   const proteinDays = last7.map((d) => core.foodLogs.filter((l) => l.date === d)).filter((ls) => ls.length);
-  const sleep = core.recovery.filter((r) => r.date >= last7[0] && r.sleepH !== null).map((r) => r.sleepH as number);
+  const sleep = core.recovery
+    .filter((r) => r.date >= last7[0] && r.sleepH !== null)
+    .map((r) => r.sleepH as number);
   const st = streaks(core, today);
   const expected = expectedWeightOn(core, today);
   const bi = blockInfo(core.phases, today, core.profile.startDate);
@@ -357,14 +438,16 @@ export function insightContext(core: Core, today: DateKey, nowMin: number): Insi
     weeklyRates: core.weights.length >= 10 ? ws.weeklyRates : [],
     band: t.phase?.weeklyGainTargetLb ?? [0.5, 1],
     phaseType: t.phase?.type ?? 'bulk',
-    recoveryAvg7: core.recovery.filter((r) => r.date >= last7[0]).length >= 3 ? recoveryAvg(core.recovery, today) : null,
+    recoveryAvg7:
+      core.recovery.filter((r) => r.date >= last7[0]).length >= 3 ? recoveryAvg(core.recovery, today) : null,
     stalledLifts: stalledLifts(core),
     sleepAvg7: sleep.length >= 3 ? mean(sleep) : null,
     recentPRs: recentPRs(core, addDays(today, -6)),
     shakeStreak: st.shake,
     trainingStreak: st.training,
     labDue: core.settings.labReminderDate,
-    behindLb: ws.current !== null && expected !== null && core.weights.length >= 10 ? expected - ws.current : null,
+    behindLb:
+      ws.current !== null && expected !== null && core.weights.length >= 10 ? expected - ws.current : null,
     deloadWeek: bi?.isDeload ?? false,
   };
 }
@@ -377,7 +460,9 @@ export function weekSummary(core: Core, weekStart: DateKey): WeekSummary {
   const trend = emaTrend(core.weights);
   const a = trendAt(trend, addDays(weekStart, -1));
   const b = trendAt(trend, end);
-  const sleep = core.recovery.filter((r) => r.date >= weekStart && r.date <= end && r.sleepH !== null).map((r) => r.sleepH as number);
+  const sleep = core.recovery
+    .filter((r) => r.date >= weekStart && r.date <= end && r.sleepH !== null)
+    .map((r) => r.sleepH as number);
   const shakeDays = shakeDaysOf(core.foodLogs);
   const vol = weekMuscleSets(core, weekStart, end);
   return {
@@ -393,11 +478,18 @@ export function weekSummary(core: Core, weekStart: DateKey): WeekSummary {
     plannedSessions: core.programDays.filter((d) => d.focus !== 'rest').length,
     shakes: days.filter((d) => shakeDays.has(d)).length,
     prs: recentPRs(core, weekStart).filter((p) => p.date <= end),
-    setsByMuscle: [...vol.entries()].filter(([m]) => m !== 'cardio').map(([muscle, v]) => ({ muscle, sets: Math.round(v.sets * 10) / 10 })).sort((x, y) => y.sets - x.sets),
+    setsByMuscle: [...vol.entries()]
+      .filter(([m]) => m !== 'cardio')
+      .map(([muscle, v]) => ({ muscle, sets: Math.round(v.sets * 10) / 10 }))
+      .sort((x, y) => y.sets - x.sets),
   };
 }
 
-export function weeklyShakeWeight(core: Core, today: DateKey, weeks = 12): { shakes: number; deltaLb: number }[] {
+export function weeklyShakeWeight(
+  core: Core,
+  today: DateKey,
+  weeks = 12,
+): { shakes: number; deltaLb: number }[] {
   const trend = emaTrend(core.weights);
   const shakeDays = shakeDaysOf(core.foodLogs);
   const out: { shakes: number; deltaLb: number }[] = [];

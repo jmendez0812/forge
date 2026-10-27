@@ -2,7 +2,8 @@ import { MEAL_PLAN, SHAKES } from '@/db/seed/nutrition';
 import { CUT_BOOSTERS, fitPlanDay, lowAppetitePlan, similarMeals } from './fitter';
 
 const lean = SHAKES.find((s) => s.lean)!;
-const coreTotal = (d: (typeof MEAL_PLAN)[number]) => d.slots.filter((s) => s.core).reduce((a, s) => a + s.kcal, 0);
+const coreTotal = (d: (typeof MEAL_PLAN)[number]) =>
+  d.slots.filter((s) => s.core).reduce((a, s) => a + s.kcal, 0);
 
 describe('meal plan sanity', () => {
   it('core-only days total ≈ 3,060–3,240 kcal', () => {
@@ -40,7 +41,13 @@ describe('Plan Fitter', () => {
 
   it('cut phases swap the 1,100 kcal shake for the lean shake and still fit 2,500', () => {
     for (const d of MEAL_PLAN) {
-      const r = fitPlanDay(d, { kcalTarget: 2500, proteinTarget: 210, phaseType: 'cut', leanShake: lean, extraFlex: CUT_BOOSTERS });
+      const r = fitPlanDay(d, {
+        kcalTarget: 2500,
+        proteinTarget: 210,
+        phaseType: 'cut',
+        leanShake: lean,
+        extraFlex: CUT_BOOSTERS,
+      });
       expect(r.swappedShake).toBe(true);
       expect(r.slots.find((s) => s.slot === 'shake')!.kcal).toBe(380);
       expect(Math.abs(r.delta)).toBeLessThanOrEqual(100);

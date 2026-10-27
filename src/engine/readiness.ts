@@ -77,17 +77,25 @@ export function readiness(input: ReadinessInput): Readiness {
 }
 
 /** One-sentence coaching line for the Today hero. */
-export function coachLine(r: Readiness, input: ReadinessInput, opts: { deload?: boolean; restDay?: boolean } = {}): string {
+export function coachLine(
+  r: Readiness,
+  input: ReadinessInput,
+  opts: { deload?: boolean; restDay?: boolean } = {},
+): string {
   if (opts.restDay) return 'Rest day — walk, foam roll, stretch, prep meals and aim for 8–9 h sleep.';
   if (opts.deload) return 'Deload week — drop the last set and keep loads at 60–65%. Recovery is the work.';
-  if (r.confidence < 0.3) return 'Log sleep and energy for a real readiness score — until then, train as planned.';
-  if (input.sleepH !== null && input.sleepH < 6) return `Only ${input.sleepH}h sleep — switch on low-energy mode and keep it crisp.`;
-  if (r.band === 'dial') return 'Recovery is low — low-energy mode: 2 working sets, compounds only, −20% weight.';
+  if (r.confidence < 0.3)
+    return 'Log sleep and energy for a real readiness score — until then, train as planned.';
+  if (input.sleepH !== null && input.sleepH < 6)
+    return `Only ${input.sleepH}h sleep — switch on low-energy mode and keep it crisp.`;
+  if (r.band === 'dial')
+    return 'Recovery is low — low-energy mode: 2 working sets, compounds only, −20% weight.';
   if (input.sleepH !== null && input.sleepH < 7)
     return `Slept ${input.sleepH}h — keep today's volume, skip the extra set.`;
   if (input.yesterdayKcalRatio !== null && input.yesterdayKcalRatio < 0.9)
     return 'Yesterday came in under on calories — get the shake in early and train as planned.';
-  if (input.soreness !== null && input.soreness >= 7) return 'Soreness is high — extend the warm-up and stay at RPE 8.';
+  if (input.soreness !== null && input.soreness >= 7)
+    return 'Soreness is high — extend the warm-up and stay at RPE 8.';
   if (r.band === 'go') return 'Green light — chase a top-of-range set on your first compound.';
   return 'Solid baseline — hit your targets and leave one rep in the tank.';
 }

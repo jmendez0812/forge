@@ -21,7 +21,11 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export function useInstallPrompt(): { canInstall: boolean; install: () => Promise<void>; standalone: boolean } {
+export function useInstallPrompt(): {
+  canInstall: boolean;
+  install: () => Promise<void>;
+  standalone: boolean;
+} {
   const canInstall = useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
@@ -63,7 +67,13 @@ export async function notify(title: string, body: string): Promise<boolean> {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg) await reg.showNotification(title, { body, icon: '/pwa-192x192.png', badge: '/pwa-64x64.png', tag: title });
+    if (reg)
+      await reg.showNotification(title, {
+        body,
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-64x64.png',
+        tag: title,
+      });
     else new Notification(title, { body, icon: '/pwa-192x192.png' });
     return true;
   } catch {

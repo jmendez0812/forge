@@ -77,18 +77,40 @@ export function CommandPalette() {
   return (
     <AnimatePresence>
       {paletteOpen && (
-        <motion.div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div
+          className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setPalette(false)} />
-          <motion.div role="dialog" aria-modal="true" aria-label="Command palette" className="glass-strong relative w-full max-w-lg overflow-hidden rounded-3xl" initial={{ scale: 0.96, y: -10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: -10 }}>
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Command palette"
+            className="glass-strong relative w-full max-w-lg overflow-hidden rounded-3xl"
+            initial={{ scale: 0.96, y: -10 }}
+            animate={{ scale: 1, y: 0 }}
+            exit={{ scale: 0.96, y: -10 }}
+          >
             <div className="flex items-center gap-2 border-b border-line px-4">
               <Icon name="search" className="text-mute" />
               <input
                 ref={input}
                 value={q}
-                onChange={(e) => { setQ(e.target.value); setSel(0); }}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setSel(0);
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(list.length - 1, s + 1)); }
-                  if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setSel((s) => Math.min(list.length - 1, s + 1));
+                  }
+                  if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setSel((s) => Math.max(0, s - 1));
+                  }
                   if (e.key === 'Enter') run(list[sel]);
                   if (e.key === 'Escape') setPalette(false);
                 }}
@@ -104,7 +126,14 @@ export function CommandPalette() {
             <ul id="cmd-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
               {list.map((c, i) => (
                 <li key={c.id} role="option" aria-selected={i === sel}>
-                  <button onMouseEnter={() => setSel(i)} onClick={() => run(c)} className={cx('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm', i === sel ? 'bg-white/10' : 'hover:bg-white/5')}>
+                  <button
+                    onMouseEnter={() => setSel(i)}
+                    onClick={() => run(c)}
+                    className={cx(
+                      'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm',
+                      i === sel ? 'bg-white/10' : 'hover:bg-white/5',
+                    )}
+                  >
                     <Icon name={c.icon} size={18} className="text-mute" />
                     <span className="flex-1">{c.label}</span>
                     {c.hint && <span className="text-xs text-faint">{c.hint}</span>}

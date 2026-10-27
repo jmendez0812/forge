@@ -2,7 +2,9 @@ import type { Phase, PhaseType } from '@/db/types';
 import { addDays, diffDays, type DateKey } from './dates';
 
 export function sortPhases(phases: readonly Phase[]): Phase[] {
-  return [...phases].sort((a, b) => (a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : a.order - b.order));
+  return [...phases].sort((a, b) =>
+    a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : a.order - b.order,
+  );
 }
 
 /** Effective end date: explicit end, else the day before the next phase, else +12 weeks. */
@@ -158,7 +160,11 @@ export function weeklyTable(
       intensity: INTENSITY[phase.type],
       targetLb: Math.round(lb * 10) / 10,
       deload,
-      lifts: { bench: Math.round(lifts.bench), squat: Math.round(lifts.squat), deadlift: Math.round(lifts.deadlift) },
+      lifts: {
+        bench: Math.round(lifts.bench),
+        squat: Math.round(lifts.squat),
+        deadlift: Math.round(lifts.deadlift),
+      },
     });
   }
   return rows;

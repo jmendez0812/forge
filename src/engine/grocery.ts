@@ -36,7 +36,10 @@ export function parseIngredient(raw: string): Ingredient {
   const qty = parseQty(parts[0] ?? '');
   if (qty === null) return { qty: 1, unit: '', name: raw.trim().toLowerCase() };
   const unit = UNIT_ALIASES[(parts[1] ?? '').toLowerCase()];
-  const rest = parts.slice(unit ? 2 : 1).join(' ').toLowerCase();
+  const rest = parts
+    .slice(unit ? 2 : 1)
+    .join(' ')
+    .toLowerCase();
   return { qty, unit: unit ?? '', name: rest };
 }
 
@@ -46,7 +49,10 @@ const AISLES: [string, RegExp][] = [
   ['Beverages', /juice|sports drink|almond milk/],
   ['Meat & Seafood', /chicken|salmon|beef|turkey|steak|tilapia|pork|bacon|strip/],
   ['Dairy & Eggs', /egg|milk|yogurt|cottage|cheese|cream|(?<!peanut |almond )butter/],
-  ['Produce', /banana|berr|broccoli|veg|potato|avocado|apple|green bean|asparagus|salad|mango|date|corn|fruit|lettuce|tomato|onion|pepper/],
+  [
+    'Produce',
+    /banana|berr|broccoli|veg|potato|avocado|apple|green bean|asparagus|salad|mango|date|corn|fruit|lettuce|tomato|onion|pepper/,
+  ],
   ['Bakery', /bagel|bread|toast|tortilla|wrap|bun/],
   ['Pantry', /.*/],
 ];
@@ -61,7 +67,9 @@ export interface GroceryItem extends Ingredient {
 }
 
 /** Sum identical (name, unit) ingredients across the week and group them by aisle. */
-export function buildGroceryList(itemLists: readonly (readonly string[])[]): { aisle: string; items: GroceryItem[] }[] {
+export function buildGroceryList(
+  itemLists: readonly (readonly string[])[],
+): { aisle: string; items: GroceryItem[] }[] {
   const map = new Map<string, GroceryItem>();
   for (const list of itemLists) {
     for (const raw of list) {

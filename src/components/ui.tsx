@@ -8,13 +8,35 @@ export function cx(...xs: (string | false | null | undefined)[]): string {
   return xs.filter(Boolean).join(' ');
 }
 
-export function Card({ children, className, glow, onClick, as = 'div', ...rest }: { children: ReactNode; className?: string; glow?: string; onClick?: () => void; as?: 'div' | 'button' | 'section'; 'aria-label'?: string }) {
+export function Card({
+  children,
+  className,
+  glow,
+  onClick,
+  as = 'div',
+  ...rest
+}: {
+  children: ReactNode;
+  className?: string;
+  glow?: string;
+  onClick?: () => void;
+  as?: 'div' | 'button' | 'section';
+  'aria-label'?: string;
+}) {
   const Comp = as;
   return (
     <Comp
       onClick={onClick}
-      className={cx('glass relative block w-full p-4 text-left', onClick && 'transition hover:bg-white/[0.06] active:scale-[0.99]', className)}
-      style={glow ? { boxShadow: `inset 0 1px 0 rgba(255,255,255,.06), 0 0 calc(40px * var(--glow)) -18px ${glow}` } : undefined}
+      className={cx(
+        'glass relative block w-full p-4 text-left',
+        onClick && 'transition hover:bg-white/[0.06] active:scale-[0.99]',
+        className,
+      )}
+      style={
+        glow
+          ? { boxShadow: `inset 0 1px 0 rgba(255,255,255,.06), 0 0 calc(40px * var(--glow)) -18px ${glow}` }
+          : undefined
+      }
       {...rest}
     >
       {children}
@@ -34,7 +56,17 @@ export function SectionHeader({ title, action, sub }: { title: string; sub?: str
   );
 }
 
-export function PageHeader({ title, sub, right, back }: { title: string; sub?: ReactNode; right?: ReactNode; back?: () => void }) {
+export function PageHeader({
+  title,
+  sub,
+  right,
+  back,
+}: {
+  title: string;
+  sub?: ReactNode;
+  right?: ReactNode;
+  back?: () => void;
+}) {
   return (
     <header className="mb-4 flex items-start justify-between gap-3 pt-2">
       <div className="flex min-w-0 items-center gap-2">
@@ -53,12 +85,26 @@ export function PageHeader({ title, sub, right, back }: { title: string; sub?: R
   );
 }
 
-export function DeltaChip({ value, unit = 'lb', suffix, invert, digits = 1 }: { value: number | null; unit?: string; suffix?: string; invert?: boolean; digits?: number }) {
+export function DeltaChip({
+  value,
+  unit = 'lb',
+  suffix,
+  invert,
+  digits = 1,
+}: {
+  value: number | null;
+  unit?: string;
+  suffix?: string;
+  invert?: boolean;
+  digits?: number;
+}) {
   if (value === null || !Number.isFinite(value)) return <span className="chip">—</span>;
   const good = invert ? value < 0 : value > 0;
   const flat = Math.abs(value) < 10 ** -digits / 2;
   return (
-    <span className={cx('chip num', flat ? '' : good ? '!border-ok/30 !text-ok' : '!border-bad/30 !text-bad')}>
+    <span
+      className={cx('chip num', flat ? '' : good ? '!border-ok/30 !text-ok' : '!border-bad/30 !text-bad')}
+    >
       {flat ? '•' : value > 0 ? '▲' : '▼'} {value > 0 ? '+' : ''}
       {value.toFixed(digits)} {unit}
       {suffix && <span className="text-faint"> {suffix}</span>}
@@ -67,7 +113,15 @@ export function DeltaChip({ value, unit = 'lb', suffix, invert, digits = 1 }: { 
 }
 
 /** Count-up number (respects reduced motion). */
-export function CountUp({ value, digits = 0, className }: { value: number; digits?: number; className?: string }) {
+export function CountUp({
+  value,
+  digits = 0,
+  className,
+}: {
+  value: number;
+  digits?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef(0);
   const reduce = useReducedMotion();
@@ -75,14 +129,20 @@ export function CountUp({ value, digits = 0, className }: { value: number; digit
     const el = ref.current;
     if (!el) return;
     if (reduce || document.documentElement.dataset.motion === 'reduce') {
-      el.textContent = value.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+      el.textContent = value.toLocaleString(undefined, {
+        maximumFractionDigits: digits,
+        minimumFractionDigits: digits,
+      });
       return;
     }
     const ctrl = animate(prev.current, value, {
       duration: 0.9,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => {
-        el.textContent = v.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+        el.textContent = v.toLocaleString(undefined, {
+          maximumFractionDigits: digits,
+          minimumFractionDigits: digits,
+        });
       },
     });
     prev.current = value;
@@ -91,12 +151,33 @@ export function CountUp({ value, digits = 0, className }: { value: number; digit
   return <span ref={ref} className={cx('num', className)} />;
 }
 
-export function Ring({ value, size = 64, stroke = 7, color = 'url(#ring-grad)', track = 'rgba(255,255,255,.07)', children, label }: { value: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode; label: string }) {
+export function Ring({
+  value,
+  size = 64,
+  stroke = 7,
+  color = 'url(#ring-grad)',
+  track = 'rgba(255,255,255,.07)',
+  children,
+  label,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  color?: string;
+  track?: string;
+  children?: ReactNode;
+  label: string;
+}) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
   return (
-    <div className="relative inline-grid place-items-center" style={{ width: size, height: size }} role="img" aria-label={`${label}: ${Math.round(v * 100)}%`}>
+    <div
+      className="relative inline-grid place-items-center"
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={`${label}: ${Math.round(v * 100)}%`}
+    >
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         <motion.circle
@@ -118,33 +199,104 @@ export function Ring({ value, size = 64, stroke = 7, color = 'url(#ring-grad)', 
   );
 }
 
-export function Bar({ value, color = 'var(--grad)', className, label }: { value: number; color?: string; className?: string; label?: string }) {
+export function Bar({
+  value,
+  color = 'var(--grad)',
+  className,
+  label,
+}: {
+  value: number;
+  color?: string;
+  className?: string;
+  label?: string;
+}) {
   const v = Math.max(0, Math.min(1, value));
   return (
-    <div className={cx('h-2 w-full overflow-hidden rounded-full bg-white/[0.06]', className)} role="progressbar" aria-label={label} aria-valuenow={Math.round(v * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} />
+    <div
+      className={cx('h-2 w-full overflow-hidden rounded-full bg-white/[0.06]', className)}
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={Math.round(v * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <motion.div
+        className="h-full rounded-full"
+        style={{ background: color }}
+        initial={{ width: 0 }}
+        animate={{ width: `${v * 100}%` }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+      />
     </div>
   );
 }
 
-export function Stepper({ value, onChange, step, min = 0, format, label, big }: { value: number; onChange: (v: number) => void; step: number; min?: number; format?: (v: number) => string; label: string; big?: boolean }) {
-  const btn = cx('grid shrink-0 place-items-center rounded-xl bg-white/[0.06] text-ink transition active:scale-90 active:bg-white/15', big ? 'h-12 w-12' : 'h-11 w-11');
+export function Stepper({
+  value,
+  onChange,
+  step,
+  min = 0,
+  format,
+  label,
+  big,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  step: number;
+  min?: number;
+  format?: (v: number) => string;
+  label: string;
+  big?: boolean;
+}) {
+  const btn = cx(
+    'grid shrink-0 place-items-center rounded-xl bg-white/[0.06] text-ink transition active:scale-90 active:bg-white/15',
+    big ? 'h-12 w-12' : 'h-11 w-11',
+  );
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label={label}>
-      <button type="button" className={btn} onClick={() => { haptic(6); onChange(Math.max(min, Math.round((value - step) * 100) / 100)); }} aria-label={`Decrease ${label}`}>
+      <button
+        type="button"
+        className={btn}
+        onClick={() => {
+          haptic(6);
+          onChange(Math.max(min, Math.round((value - step) * 100) / 100));
+        }}
+        aria-label={`Decrease ${label}`}
+      >
         <Icon name="minus" size={18} />
       </button>
-      <span className={cx('num min-w-[2.9rem] text-center font-semibold', big ? 'text-xl' : 'text-lg')} aria-live="polite">
+      <span
+        className={cx('num min-w-[2.9rem] text-center font-semibold', big ? 'text-xl' : 'text-lg')}
+        aria-live="polite"
+      >
         {format ? format(value) : value}
       </span>
-      <button type="button" className={btn} onClick={() => { haptic(6); onChange(Math.round((value + step) * 100) / 100); }} aria-label={`Increase ${label}`}>
+      <button
+        type="button"
+        className={btn}
+        onClick={() => {
+          haptic(6);
+          onChange(Math.round((value + step) * 100) / 100);
+        }}
+        aria-label={`Increase ${label}`}
+      >
         <Icon name="plus" size={18} />
       </button>
     </div>
   );
 }
 
-export function Toggle({ checked, onChange, label, sub }: { checked: boolean; onChange: (v: boolean) => void; label: string; sub?: string }) {
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  sub,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  sub?: string;
+}) {
   return (
     <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 py-1">
       <span>
@@ -156,24 +308,64 @@ export function Toggle({ checked, onChange, label, sub }: { checked: boolean; on
         role="switch"
         aria-checked={checked}
         aria-label={label}
-        onClick={() => { haptic(8); onChange(!checked); }}
-        className={cx('relative h-7 w-12 shrink-0 rounded-full transition', checked ? 'bg-accent2' : 'bg-white/10')}
+        onClick={() => {
+          haptic(8);
+          onChange(!checked);
+        }}
+        className={cx(
+          'relative h-7 w-12 shrink-0 rounded-full transition',
+          checked ? 'bg-accent2' : 'bg-white/10',
+        )}
       >
-        <motion.span layout className="absolute top-1 h-5 w-5 rounded-full bg-white shadow" style={{ left: checked ? 26 : 4 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} />
+        <motion.span
+          layout
+          className="absolute top-1 h-5 w-5 rounded-full bg-white shadow"
+          style={{ left: checked ? 26 : 4 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        />
       </button>
     </label>
   );
 }
 
-export function Slider({ label, value, onChange, min = 1, max = 10, step = 1, format, hint }: { label: string; value: number | null; onChange: (v: number) => void; min?: number; max?: number; step?: number; format?: (v: number) => string; hint?: [string, string] }) {
+export function Slider({
+  label,
+  value,
+  onChange,
+  min = 1,
+  max = 10,
+  step = 1,
+  format,
+  hint,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  format?: (v: number) => string;
+  hint?: [string, string];
+}) {
   const v = value ?? Math.round((min + max) / 2);
   return (
     <div className="py-2">
       <div className="mb-1 flex items-baseline justify-between">
         <span className="text-sm font-medium">{label}</span>
-        <span className={cx('num text-lg font-semibold', value === null && 'text-faint')}>{value === null ? '—' : format ? format(v) : v}</span>
+        <span className={cx('num text-lg font-semibold', value === null && 'text-faint')}>
+          {value === null ? '—' : format ? format(v) : v}
+        </span>
       </div>
-      <input type="range" className="h-11 w-full" min={min} max={max} step={step} value={v} aria-label={label} onChange={(e) => onChange(Number(e.target.value))} />
+      <input
+        type="range"
+        className="h-11 w-full"
+        min={min}
+        max={max}
+        step={step}
+        value={v}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
       {hint && (
         <div className="flex justify-between text-[11px] text-faint">
           <span>{hint[0]}</span>
@@ -184,7 +376,17 @@ export function Slider({ label, value, onChange, min = 1, max = 10, step = 1, fo
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
   return (
     <div className="glass flex gap-1 !rounded-2xl p-1" role="tablist" aria-label={label}>
       {options.map((o) => (
@@ -192,10 +394,22 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           key={o.value}
           role="tab"
           aria-selected={value === o.value}
-          onClick={() => { haptic(5); onChange(o.value); }}
-          className={cx('relative min-h-[40px] flex-1 rounded-xl px-3 text-sm font-semibold transition', value === o.value ? 'text-white' : 'text-mute hover:text-ink')}
+          onClick={() => {
+            haptic(5);
+            onChange(o.value);
+          }}
+          className={cx(
+            'relative min-h-[40px] flex-1 rounded-xl px-3 text-sm font-semibold transition',
+            value === o.value ? 'text-white' : 'text-mute hover:text-ink',
+          )}
         >
-          {value === o.value && <motion.span layoutId={`seg-${label}`} className="absolute inset-0 rounded-xl bg-white/10" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />}
+          {value === o.value && (
+            <motion.span
+              layoutId={`seg-${label}`}
+              className="absolute inset-0 rounded-xl bg-white/10"
+              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+            />
+          )}
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -203,23 +417,48 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  wide,
+  dismissible = true,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+  dismissible?: boolean;
+}) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => dismissible && e.key === 'Escape' && onClose();
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, dismissible]);
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+        <motion.div
+          className="fixed inset-0 z-50 flex items-end justify-center lg:items-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={dismissible ? onClose : undefined}
+          />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className={cx('glass-strong relative max-h-[90vh] w-full overflow-y-auto rounded-t-[28px] p-5 pb-safe lg:rounded-[28px]', wide ? 'lg:max-w-2xl' : 'lg:max-w-md')}
+            className={cx(
+              'glass-strong relative max-h-[90vh] w-full overflow-y-auto rounded-t-[28px] p-5 pb-safe lg:rounded-[28px]',
+              wide ? 'lg:max-w-2xl' : 'lg:max-w-md',
+            )}
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 60, opacity: 0 }}
@@ -228,9 +467,11 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
             <div className="mb-4 flex items-center justify-between">
               <h2 className="h2">{title}</h2>
-              <button onClick={onClose} className="btn-ghost h-10 w-10 p-0" aria-label="Close">
-                <Icon name="x" size={18} />
-              </button>
+              {dismissible && (
+                <button onClick={onClose} className="btn-ghost h-10 w-10 p-0" aria-label="Close">
+                  <Icon name="x" size={18} />
+                </button>
+              )}
             </div>
             {children}
             <div className="h-4" />
@@ -242,7 +483,17 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
   );
 }
 
-export function EmptyState({ icon, title, body, action }: { icon: IconName; title: string; body: string; action?: ReactNode }) {
+export function EmptyState({
+  icon,
+  title,
+  body,
+  action,
+}: {
+  icon: IconName;
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
       <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-mute">
@@ -273,12 +524,29 @@ export function PageSkeleton() {
   );
 }
 
-export function Banner({ tone, icon, title, body, action, pulse }: { tone: 'warn' | 'bad' | 'info' | 'good'; icon: IconName; title: string; body?: ReactNode; action?: ReactNode; pulse?: boolean }) {
+export function Banner({
+  tone,
+  icon,
+  title,
+  body,
+  action,
+  pulse,
+}: {
+  tone: 'warn' | 'bad' | 'info' | 'good';
+  icon: IconName;
+  title: string;
+  body?: ReactNode;
+  action?: ReactNode;
+  pulse?: boolean;
+}) {
   const color = { warn: 'var(--warn)', bad: 'var(--bad)', info: 'var(--cyan)', good: 'var(--ok)' }[tone];
   return (
     <div
       className={cx('glass flex items-start gap-3 !rounded-2xl p-3.5', pulse && 'animate-pulseGlow')}
-      style={{ borderColor: `color-mix(in srgb, ${color} 45%, transparent)`, background: `color-mix(in srgb, ${color} 9%, transparent)` }}
+      style={{
+        borderColor: `color-mix(in srgb, ${color} 45%, transparent)`,
+        background: `color-mix(in srgb, ${color} 9%, transparent)`,
+      }}
       role={tone === 'bad' || tone === 'warn' ? 'alert' : 'status'}
     >
       <span className="mt-0.5 shrink-0" style={{ color }}>
@@ -303,7 +571,19 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function NumberInput({ value, onChange, step = 0.1, ...rest }: { value: number | null | undefined; onChange: (v: number | null) => void; step?: number; placeholder?: string; 'aria-label'?: string; className?: string }) {
+export function NumberInput({
+  value,
+  onChange,
+  step = 0.1,
+  ...rest
+}: {
+  value: number | null | undefined;
+  onChange: (v: number | null) => void;
+  step?: number;
+  placeholder?: string;
+  'aria-label'?: string;
+  className?: string;
+}) {
   const [text, setText] = useState(value === null || value === undefined ? '' : String(value));
   useEffect(() => {
     setText(value === null || value === undefined ? '' : String(value));
@@ -328,7 +608,12 @@ export function NumberInput({ value, onChange, step = 0.1, ...rest }: { value: n
 
 export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <motion.div className={className} initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}>
+    <motion.div
+      className={className}
+      initial="hidden"
+      animate="show"
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
+    >
       {children}
     </motion.div>
   );
@@ -336,7 +621,13 @@ export function Stagger({ children, className }: { children: ReactNode; classNam
 
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <motion.div className={className} variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 30 } } }}>
+    <motion.div
+      className={className}
+      variants={{
+        hidden: { opacity: 0, y: 10 },
+        show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 30 } },
+      }}
+    >
       {children}
     </motion.div>
   );

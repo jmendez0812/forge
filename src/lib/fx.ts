@@ -3,7 +3,9 @@
 let audio: AudioContext | null = null;
 function ctx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AC =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
   audio ??= new AC();
   return audio;
@@ -14,7 +16,10 @@ export function setFxPrefs(p: Partial<typeof prefs>): void {
   Object.assign(prefs, p);
 }
 export function motionReduced(): boolean {
-  return prefs.reduceMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  return (
+    prefs.reduceMotion ||
+    (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  );
 }
 
 export function haptic(pattern: number | number[] = 12): void {

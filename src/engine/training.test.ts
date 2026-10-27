@@ -24,7 +24,10 @@ describe('progression engine (double progression)', () => {
   });
 
   it('adds the increment when every set hits the top of the range at RPE ≤ 9', () => {
-    expect(suggestNext({ ...base, history: [sess('d1', 155, [8, 8, 8, 8], 9)] })).toMatchObject({ weight: 160, action: 'increase' });
+    expect(suggestNext({ ...base, history: [sess('d1', 155, [8, 8, 8, 8], 9)] })).toMatchObject({
+      weight: 160,
+      action: 'increase',
+    });
   });
 
   it('does not add weight if RPE was 10', () => {
@@ -45,7 +48,13 @@ describe('progression engine (double progression)', () => {
   });
 
   it('uses the exercise increment (2.5 lb upper isolation)', () => {
-    const s = suggestNext({ repRange: [12, 15], increment: 2.5, equipment: 'dumbbell', fallbackWeight: 20, history: [sess('d1', 20, [15, 15, 15])] });
+    const s = suggestNext({
+      repRange: [12, 15],
+      increment: 2.5,
+      equipment: 'dumbbell',
+      fallbackWeight: 20,
+      history: [sess('d1', 20, [15, 15, 15])],
+    });
     expect(s.weight).toBe(22.5);
   });
 });
@@ -140,7 +149,9 @@ describe('seed integrity', () => {
     for (const d of PROGRAM)
       for (const s of d.exerciseSlots) {
         const e = EXERCISES.find((x) => x.id === s.exerciseId)!;
-        const alts = EXERCISES.filter((x) => x.id !== e.id && x.primaryMuscles.some((m) => e.primaryMuscles.includes(m)));
+        const alts = EXERCISES.filter(
+          (x) => x.id !== e.id && x.primaryMuscles.some((m) => e.primaryMuscles.includes(m)),
+        );
         expect(alts.length).toBeGreaterThanOrEqual(2);
       }
   });

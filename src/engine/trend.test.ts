@@ -20,9 +20,12 @@ describe('trend weight', () => {
   });
 
   it('averages multiple weigh-ins on one day', () => {
-    expect(dailyAverages([{ date: '2026-10-26', lb: 140 }, { date: '2026-10-26', lb: 141 }])).toEqual([
-      { date: '2026-10-26', lb: 140.5 },
-    ]);
+    expect(
+      dailyAverages([
+        { date: '2026-10-26', lb: 140 },
+        { date: '2026-10-26', lb: 141 },
+      ]),
+    ).toEqual([{ date: '2026-10-26', lb: 140.5 }]);
   });
 
   it('smooths water noise', () => {
@@ -32,7 +35,13 @@ describe('trend weight', () => {
   });
 
   it('least-squares slope', () => {
-    expect(lsSlope([{ x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 5 }])).toBeCloseTo(2);
+    expect(
+      lsSlope([
+        { x: 0, y: 1 },
+        { x: 1, y: 3 },
+        { x: 2, y: 5 },
+      ]),
+    ).toBeCloseTo(2);
     expect(lsSlope([{ x: 1, y: 1 }])).toBeNull();
   });
 
@@ -48,7 +57,13 @@ describe('trend weight', () => {
 
 describe('projection', () => {
   it('is honest: 140 → 160 at 0.6 lb/wk is ~33 weeks, not Dec 31', () => {
-    const p = projectGoal({ currentLb: 140, goalLb: 160, today: '2026-10-26', fourWeekRate: 0.6, rateSamples: [0.5, 0.6, 0.7, 0.6] });
+    const p = projectGoal({
+      currentLb: 140,
+      goalLb: 160,
+      today: '2026-10-26',
+      fourWeekRate: 0.6,
+      rateSamples: [0.5, 0.6, 0.7, 0.6],
+    });
     expect(p.weeks!).toBeCloseTo(33.3, 1);
     expect(p.date! > '2027-05-01').toBe(true);
     expect(p.lowDate! < p.date!).toBe(true);
@@ -56,31 +71,64 @@ describe('projection', () => {
   });
 
   it('clamps unrealistic rates to 0.2–1.2 lb/wk', () => {
-    const fast = projectGoal({ currentLb: 140, goalLb: 160, today: '2026-10-26', fourWeekRate: 3, rateSamples: [] });
+    const fast = projectGoal({
+      currentLb: 140,
+      goalLb: 160,
+      today: '2026-10-26',
+      fourWeekRate: 3,
+      rateSamples: [],
+    });
     expect(fast.rateUsed).toBe(1.2);
     expect(fast.clamped).toBe(true);
-    const flat = projectGoal({ currentLb: 140, goalLb: 160, today: '2026-10-26', fourWeekRate: -0.3, rateSamples: [] });
+    const flat = projectGoal({
+      currentLb: 140,
+      goalLb: 160,
+      today: '2026-10-26',
+      fourWeekRate: -0.3,
+      rateSamples: [],
+    });
     expect(flat.rateUsed).toBe(0.2);
     expect(flat.stalled).toBe(true);
   });
 
   it('uses a default rate when there is no data yet', () => {
-    const p = projectGoal({ currentLb: 140, goalLb: 160, today: '2026-10-26', fourWeekRate: null, rateSamples: [] });
+    const p = projectGoal({
+      currentLb: 140,
+      goalLb: 160,
+      today: '2026-10-26',
+      fourWeekRate: null,
+      rateSamples: [],
+    });
     expect(p.basis).toBe('default');
     expect(p.weeks).toBe(40);
   });
 
   it('reports reached when at goal', () => {
-    expect(projectGoal({ currentLb: 160, goalLb: 160, today: '2026-10-26', fourWeekRate: 0.5, rateSamples: [] }).reached).toBe(true);
+    expect(
+      projectGoal({ currentLb: 160, goalLb: 160, today: '2026-10-26', fourWeekRate: 0.5, rateSamples: [] })
+        .reached,
+    ).toBe(true);
   });
 
   it('works for loss goals', () => {
-    const p = projectGoal({ currentLb: 164, goalLb: 160, today: '2027-06-14', fourWeekRate: -1, rateSamples: [] });
+    const p = projectGoal({
+      currentLb: 164,
+      goalLb: 160,
+      today: '2027-06-14',
+      fourWeekRate: -1,
+      rateSamples: [],
+    });
     expect(p.weeks).toBe(4);
   });
 
   it('cone runs from current weight to goal with lo ≤ mid ≤ hi', () => {
-    const p = projectGoal({ currentLb: 140, goalLb: 145, today: '2026-10-26', fourWeekRate: 0.5, rateSamples: [0.3, 0.7] });
+    const p = projectGoal({
+      currentLb: 140,
+      goalLb: 145,
+      today: '2026-10-26',
+      fourWeekRate: 0.5,
+      rateSamples: [0.3, 0.7],
+    });
     const cone = projectionCone(140, p, '2026-10-26');
     expect(cone[0].mid).toBe(140);
     expect(cone[cone.length - 1].lo).toBe(145);
