@@ -13,14 +13,15 @@ import {
   Sheet,
   Toggle,
 } from '@/components/ui';
-import { setSetting } from '@/db/actions';
+import { setKV, setSetting } from '@/db/actions';
 import { downloadJson, exportAll, importAll, parseBackup, type Backup, type ImportDiff } from '@/db/backup';
 import { db, TABLES } from '@/db/db';
 import { loadSampleHistory } from '@/db/demo';
 import { resetAll } from '@/db/seed';
 import type { Reminders } from '@/db/settings';
 import { EQUIPMENT, type Profile } from '@/db/types';
-import { useClock, useSettings } from '@/hooks/useForge';
+import { diffDays, fmtKey } from '@/engine/dates';
+import { useClock, useKV, useSettings } from '@/hooks/useForge';
 import { useInstallPrompt } from '@/lib/pwa';
 import { useUI } from '@/store/ui';
 
@@ -48,12 +49,15 @@ export default function Settings() {
   const [rows, setRows] = useState<number | null>(null);
   const [pending, setPending] = useState<{ backup: Backup; diff: ImportDiff[] } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const lastBackup = useKV<string | null>('lastBackupAt', null);
 
   useEffect(() => {
     if (profile && !p) setP(profile);
   }, [profile, p]);
   useEffect(() => {
     void navigator.storage?.estimate?.().then((e) => setUsage({ used: e.usage ?? 0, quota: e.quota ?? 0 }));
+    void navigator.storage?.persisted?.().then(setPersisted);
     void Promise.all(TABLES.map((t) => db.table(t).count())).then((c) =>
       setRows(c.reduce((a, b) => a + b, 0)),
     );
@@ -359,6 +363,18 @@ export default function Settings() {
             {usage ? ` · ${fmtBytes(usage.used)}` : ''}
           </span>
         </div>
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-mute">Protected from browser cleanup</span>
+          <span className={persisted ? 'text-ok' : 'text-warn'}>
+            {persisted === null ? '…' : persisted ? 'Yes' : 'Not yet — install the app'}
+          </span>
+        </div>
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-mute">Last backup</span>
+          <span className={lastBackup && diffDays(lastBackup, today) <= 14 ? 'num' : 'num text-warn'}>
+            {lastBackup ? `${fmtKey(lastBackup, 'MMM d')} (${diffDays(lastBackup, today)}d ago)` : 'Never'}
+          </span>
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <button
             className="btn-primary"
@@ -367,6 +383,7 @@ export default function Settings() {
               setBusy(true);
               try {
                 downloadJson(await exportAll(db), `forge-backup-${today}.json`);
+                await setKV('lastBackupAt', today);
                 toast({
                   tone: 'good',
                   title: 'Backup exported',

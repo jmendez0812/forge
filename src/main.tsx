@@ -21,4 +21,6 @@ seedIfNeeded(db)
         <App />
       </StrictMode>,
     );
+    // Ask the browser not to evict our IndexedDB under storage pressure (granted for installed apps).
+    void navigator.storage?.persist?.();
   });

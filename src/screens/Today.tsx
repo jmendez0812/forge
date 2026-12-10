@@ -17,7 +17,7 @@ import {
 import { logFood, setKV, toggleSupplement, upsertRecovery } from '@/db/actions';
 import { SLOT_LABEL, SLOT_TIME } from '@/db/seed/nutrition';
 import type { SupplementDef } from '@/db/types';
-import { addDays, fmtKey, parseHHMM, rangeKeys, startOfWeek, type DateKey } from '@/engine/dates';
+import { addDays, diffDays, fmtKey, parseHHMM, rangeKeys, startOfWeek, type DateKey } from '@/engine/dates';
 import { generateInsights } from '@/engine/insights';
 import { blockInfo, PHASE_LABEL } from '@/engine/phase';
 import { projectGoal } from '@/engine/projection';
@@ -135,6 +135,7 @@ export function Today() {
   const logShake = useShakeLogger();
   const install = useInstallPrompt();
   const installDismissed = useKV('installDismissed', false);
+  const lastBackup = useKV<string | null>('lastBackupAt', null);
 
   const d = useMemo(() => {
     if (!core) return null;
@@ -394,6 +395,23 @@ export function Today() {
           }
         />
       )}
+
+      {new Set(core.weights.map((w) => w.date)).size >= 7 &&
+        (!lastBackup || diffDays(lastBackup, today) > 14) && (
+          <Banner
+            tone="warn"
+            icon="download"
+            title={
+              lastBackup ? `Last backup ${diffDays(lastBackup, today)} days ago` : 'Back up your history'
+            }
+            body="Your history lives only on this device. Export a backup to Files, iCloud or Drive."
+            action={
+              <Link to="/settings#backup" className="btn-ghost !min-h-[36px] px-3 text-xs">
+                Back up
+              </Link>
+            }
+          />
+        )}
 
       <SectionHeader
         title="Today’s mission"

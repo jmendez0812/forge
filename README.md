@@ -38,6 +38,31 @@ First `npm run e2e` needs a browser: `npx playwright install chromium`.
 
 **Debug overrides** (handy for testing deloads, banners, etc.): append `?date=2026-11-26&time=11:30` to any URL to pretend it's that day/time.
 
+## Use it on your phone
+
+FORGE is a static site: put the `dist/` folder on any HTTPS host, open it on your phone, and add it to the home screen. HTTPS is required — phones won't install an app or run it offline from a plain `http://` address.
+
+1. `npm run build` → creates `dist/`.
+2. Host it (free, pick one):
+   - **Netlify Drop**: drag the `dist` folder onto https://app.netlify.com/drop.
+   - **Cloudflare Pages**: Workers & Pages → Create → Pages → _Upload assets_ → drop `dist`.
+   - **Vercel**: `npx vercel --prod` in this folder.
+     Deep links work on all three (`public/_redirects` and `vercel.json` route every path to `index.html`).
+3. On the phone, open the URL and install:
+   - **iPhone**: in Safari, Share → **Add to Home Screen**.
+   - **Android**: in Chrome, menu → **Install app** (or the in-app "Install FORGE" banner).
+4. From then on, open FORGE from the home-screen icon, not a browser tab — on iOS they keep separate storage.
+
+**Where your history lives:** in the phone's on-device database (IndexedDB) for that web address. It survives closing the app, reboots and app updates, and works fully offline. FORGE asks the browser to mark that storage as persistent; **Settings → Data** shows whether it's protected and when you last backed up.
+
+It is lost only if you clear the site's data, remove the home-screen app, or lose the phone. So:
+
+- **Settings → Export** every week or two and save the file to Files / iCloud Drive / Google Drive. Today shows a reminder once your last backup is more than 14 days old.
+- **New phone or reinstall:** Settings → Import that file — everything comes back, photos included.
+- Keep the same URL: data belongs to the address it was saved under, so changing hosts means export → import.
+
+Automatic cloud sync across devices would need a hosted database plus sign-in (for example Supabase); the app doesn't include that today.
+
 ## Architecture
 
 ```mermaid
