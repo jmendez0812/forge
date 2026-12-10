@@ -8,6 +8,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { db } from './db/db';
 import { seedIfNeeded } from './db/seed';
+import { startCloudSync } from './sync/cloud';
 
 registerSW({ immediate: true });
 
@@ -23,4 +24,6 @@ seedIfNeeded(db)
     );
     // Ask the browser not to evict our IndexedDB under storage pressure (granted for installed apps).
     void navigator.storage?.persist?.();
+    // Optional cloud sync: no-op unless Supabase is configured; restores a saved session if any.
+    void startCloudSync();
   });

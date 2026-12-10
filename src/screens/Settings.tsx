@@ -23,6 +23,8 @@ import { EQUIPMENT, type Profile } from '@/db/types';
 import { diffDays, fmtKey } from '@/engine/dates';
 import { useClock, useKV, useSettings } from '@/hooks/useForge';
 import { useInstallPrompt } from '@/lib/pwa';
+import { useCloud } from '@/sync/cloud';
+import { CloudSyncSection } from '@/components/CloudSync';
 import { useUI } from '@/store/ui';
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
@@ -50,6 +52,7 @@ export default function Settings() {
   const [pending, setPending] = useState<{ backup: Backup; diff: ImportDiff[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const cloudEmail = useCloud((s) => s.email);
   const lastBackup = useKV<string | null>('lastBackupAt', null);
 
   useEffect(() => {
@@ -355,6 +358,10 @@ export default function Settings() {
         )}
       </Section>
 
+      <Section title="Cloud sync" id="cloud">
+        <CloudSyncSection />
+      </Section>
+
       <Section title="Data" id="backup">
         <div className="flex items-center justify-between text-sm">
           <span className="text-mute">Stored on this device</span>
@@ -423,7 +430,8 @@ export default function Settings() {
           onClick={async () => {
             if (
               !confirm(
-                'Add ~6 weeks of sample history (weights, workouts, meals) before today? Good for exploring charts.',
+                'Add ~6 weeks of sample history (weights, workouts, meals) before today? Good for exploring charts.' +
+                  (cloudEmail ? ' Cloud sync is on, so it will be uploaded too.' : ''),
               )
             )
               return;
@@ -440,7 +448,8 @@ export default function Settings() {
           onClick={async () => {
             if (
               !confirm(
-                'Reset ALL data to the starting seed? Logs and photos will be erased. Export first if unsure.',
+                'Reset ALL data to the starting seed? Logs and photos will be erased. Export first if unsure.' +
+                  (cloudEmail ? ' Cloud sync is on, so your cloud copy will be reset too.' : ''),
               )
             )
               return;
@@ -454,7 +463,7 @@ export default function Settings() {
       </Section>
 
       <p className="mt-6 text-center text-[11px] text-faint">
-        FORGE v1.0 · offline-first · no accounts, no servers, no tracking
+        FORGE v1.1 · offline-first · optional private cloud sync · no tracking
       </p>
 
       <Sheet open={pending !== null} onClose={() => setPending(null)} title="Restore backup?">
@@ -463,6 +472,7 @@ export default function Settings() {
             <p className="text-sm text-mute">
               This replaces everything on this device with the backup from{' '}
               {new Date(pending.backup.exportedAt).toLocaleString()}.
+              {cloudEmail && ' Cloud sync is on, so your cloud copy will match it too.'}
             </p>
             <div className="max-h-64 overflow-y-auto rounded-2xl border border-line">
               <table className="num w-full text-xs">

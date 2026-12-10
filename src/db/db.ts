@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { outboxMiddleware, type OutboxEntry } from './outbox';
 import type {
   Exercise,
   Food,
@@ -43,6 +44,8 @@ export class ForgeDB extends Dexie {
   notes!: Table<Note, string>;
   runs!: Table<RunEntry, string>;
   settings!: Table<Setting, string>;
+  outbox!: Table<OutboxEntry, string>;
+  syncState!: Table<{ key: string; value: unknown }, string>;
 
   constructor(name = 'forge') {
     super(name);
@@ -68,6 +71,9 @@ export class ForgeDB extends Dexie {
       runs: 'id, date',
       settings: 'key',
     });
+    // v2: cloud sync bookkeeping (local-only, never exported or synced).
+    this.version(2).stores({ outbox: 'key, ts', syncState: 'key' });
+    this.use(outboxMiddleware(new Set<string>(TABLES)));
   }
 }
 

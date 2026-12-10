@@ -2,7 +2,7 @@
 
 An offline-first, installable personal training app for one user. Every morning it tells you exactly what to do today (train, eat, supplement, recover), makes logging take seconds, and proves progress with trend charts, honest projections and PR celebrations.
 
-No accounts, no servers, no tracking: everything lives in IndexedDB on your device.
+Offline-first and private: everything lives in IndexedDB on your device, with optional cloud sync (Supabase) to back it up and use it on more than one device. No tracking.
 
 | Today                                   | Train                                   | Fuel                                  | Body                                  | More                                  |
 | --------------------------------------- | --------------------------------------- | ------------------------------------- | ------------------------------------- | ------------------------------------- |
@@ -61,7 +61,32 @@ It is lost only if you clear the site's data, remove the home-screen app, or los
 - **New phone or reinstall:** Settings → Import that file — everything comes back, photos included.
 - Keep the same URL: data belongs to the address it was saved under, so changing hosts means export → import.
 
-Automatic cloud sync across devices would need a hosted database plus sign-in (for example Supabase); the app doesn't include that today.
+With cloud sync on (below), backups happen automatically and a new phone just signs in.
+
+## Cloud sync
+
+Optional. Sign in under **Settings → Cloud sync** and everything — logs, plan edits, settings, progress photos — is kept in a private Supabase database and stays in step across your devices. The app still works fully offline; changes queue up and upload when you're back online.
+
+**How it works**
+
+- Every local write is recorded in an outbox table in the same transaction (`src/db/outbox.ts`), so nothing is missed if the app closes mid-write.
+- `src/sync/engine.ts` pushes queued changes, then pulls everything changed in the cloud since its last cursor (server timestamps). It syncs on sign-in, on app focus, on reconnect, ~2.5 s after an edit, and every minute while open.
+- **First sync on a device:** the cloud copy wins, then anything only on this device is uploaded. A fresh install signing in can't overwrite your real history, and history from before you turned sync on is uploaded.
+- **After that:** if the same item was edited on two devices, the last one to sync wins.
+- Device-only settings (reminder bookkeeping, install banner, last-backup date) never leave the device.
+- Photos go to a private storage bucket under your user id; the database holds only their metadata.
+- Security: one table, `forge_records`, plus a `forge-photos` bucket, both with row-level security so each account can only read and write its own rows. The publishable key in the app can't read anyone's data without signing in.
+
+**Setup** (already done for this repo's `forge` project)
+
+1. Create a Supabase project and run the SQL in `supabase/migrations/` (SQL editor → paste → run).
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key (Project Settings → API).
+3. Rebuild (`npm run build`). The keys are compiled into the app, so set them before deploying.
+4. In Supabase → Authentication → URL Configuration, set **Site URL** to your deployed address, so the confirmation email links back to the app.
+
+**Signing up:** Create account sends a confirmation email (Supabase's built-in sender only sends a few per hour). Tap the link, then sign in. Sign-out keeps the data on the device.
+
+Without the env vars the app builds as local-only, and Settings explains how to turn sync on.
 
 ## Architecture
 
@@ -135,7 +160,8 @@ Most of this is also editable in the app (Settings, Plan → phases, Train → P
 - **iOS** installs via Share → Add to Home Screen (no install prompt event); `navigator.vibrate` is unsupported there.
 - Units: kg display applies to body weight, charts and the runner; meal-plan and lab values stay in their native units.
 - The "export weekly review" image is drawn on a canvas (PNG); PDF uses the browser's print dialog.
-- One user, one device: there is no sync between devices beyond manual export/import.
+- Cloud sync is last-write-wins per item: if the same item is edited on two devices before either syncs, one edit replaces the other (it doesn't merge fields).
+- Reset demo data, Import and Load sample history also apply to the cloud copy when sync is on (the confirmation says so).
 
 ## Health & safety
 
